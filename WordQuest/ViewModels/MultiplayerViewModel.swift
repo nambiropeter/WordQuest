@@ -330,6 +330,10 @@ final class MultiplayerViewModel: ObservableObject {
 
     func versionOf(_ id: String) -> Int? { versions[id] }
 
+    #if DEBUG
+    var debugHost: PartyHost? { partyHost }
+    #endif
+
     func partyHostStartProblem(outdated: [String]) -> String? {
         partyHost?.startProblem(outdated: outdated)
     }

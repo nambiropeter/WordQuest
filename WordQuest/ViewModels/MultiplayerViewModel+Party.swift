@@ -153,6 +153,9 @@ extension MultiplayerViewModel {
     // MARK: - Applying host messages
 
     func applyParty(_ msg: PartyMsg) {
+        #if DEBUG
+        defer { demoAutoplay(msg) }
+        #endif
         switch msg.type {
         case "room":
             partyPlayers = msg.players ?? partyPlayers
@@ -244,4 +247,54 @@ extension MultiplayerViewModel {
             self?.party.floating.removeAll { $0.id == item.id }
         }
     }
+
+    #if DEBUG
+    /// `-partyDemo YES` (ad recordings only): the local host plays by itself —
+    /// answers fast and mostly right, buzzes in, steals, picks themes and claims words.
+    private func demoAutoplay(_ msg: PartyMsg) {
+        guard UserDefaults.standard.bool(forKey: "partyDemo"), isHost, let host = debugHost else { return }
+        let me = myID
+        func later(_ s: Double, _ f: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + s, execute: f) }
+        func smartChoice(_ q: PartyState.Question) -> Int {
+            let correct = host.debugCorrectIndex ?? 0
+            if Double.random(in: 0...1) < 0.88 { return correct }
+            return q.options.indices.filter { $0 != correct && !q.disabled.contains($0) }.randomElement() ?? correct
+        }
+        switch msg.type {
+        case "pickStart" where msg.chooserId == me:
+            let pick = msg.themeIds?.first(where: { $0 != "mixed" }) ?? "mixed"
+            later(1.8) { [weak self] in self?.partyPick(pick) }
+        case "question":
+            let qid = msg.qid
+            if msg.roundKind == PartyRoundKind.steal.rawValue {
+                later(1.6) { [weak self] in
+                    guard let self, self.party.question?.qid == qid else { return }
+                    self.partyBuzz()
+                }
+            } else {
+                later(Double.random(in: 1.6...3.0)) { [weak self] in
+                    guard let self, let q = self.party.question, q.qid == qid else { return }
+                    self.partyAnswer(smartChoice(q))
+                }
+            }
+        case "buzzed" where msg.playerId == me, "stealOpen" where msg.playerId == me:
+            let qid = msg.qid
+            later(1.4) { [weak self] in
+                guard let self, let q = self.party.question, q.qid == qid else { return }
+                self.partyAnswer(smartChoice(q))
+            }
+        case "battleStart":
+            func claimLoop() {
+                later(Double.random(in: 4.0...6.0)) { [weak self] in
+                    guard let self, self.party.stage == .battle, let c = host.debugUnclaimedWord else { return }
+                    self.partyClaim(word: c.word, cells: c.cells)
+                    claimLoop()
+                }
+            }
+            claimLoop()
+        default:
+            break
+        }
+    }
+    #endif
 }

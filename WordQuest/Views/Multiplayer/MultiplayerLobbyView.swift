@@ -62,6 +62,9 @@ struct MultiplayerLobbyView: View {
                         if let raw = UserDefaults.standard.string(forKey: "partyMode"), let mode = PartyMode(rawValue: raw), vm.phase == .roleSelect {
                 vm.startHosting()
                 vm.setMode(mode)
+                for id in (UserDefaults.standard.string(forKey: "partyThemes") ?? "").split(separator: ",") {
+                    vm.toggleTheme(String(id))
+                }
                 let bots = UserDefaults.standard.object(forKey: "partyBots") == nil ? 1 : UserDefaults.standard.integer(forKey: "partyBots")
                 for _ in 0..<(mode == .duel ? 1 : bots) { vm.addBot() }
                 if UserDefaults.standard.bool(forKey: "partyStart") {

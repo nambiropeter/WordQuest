@@ -690,6 +690,16 @@ final class PartyHost {
         }
     }
 
+    #if DEBUG
+    /// Ad/demo recording only: the correct option for the live question.
+    var debugCorrectIndex: Int? { current?.correct }
+    var debugUnclaimedWord: (word: String, cells: [Int])? {
+        guard let w = gridWords.filter({ claims[$0] == nil }).randomElement(),
+              let cells = PartyGrid.locate(w, rows: gridRows) else { return nil }
+        return (w, cells)
+    }
+    #endif
+
     // MARK: - Helpers
 
     private func player(_ id: String?) -> PartyPlayer? { players.first { $0.id == id } }

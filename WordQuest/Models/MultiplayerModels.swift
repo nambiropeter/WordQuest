@@ -28,7 +28,11 @@ struct NetworkQuestion: Codable, Hashable {
 /// coding is written out by hand below; renaming a case or key here means
 /// changing the Android `@SerialName`s and property names to match.
 enum MultiplayerMessage: Codable {
-    case hello(PlayerInfo)
+    /// `hello.v` from builds that understand `.party` messages. Older builds
+    /// send no `v` (decoded as nil) and can only play Classic.
+    static let partyVersion = 2
+
+    case hello(PlayerInfo, version: Int?)
     case lobbyState(players: [PlayerInfo], hostID: String, questionCount: Int)
     case gameStart(questions: [NetworkQuestion], timePerQuestion: Int, theme: GameTheme)
     case questionStart(index: Int)
@@ -36,21 +40,25 @@ enum MultiplayerMessage: Codable {
     case questionResult(index: Int, correctIndex: Int, scores: [PlayerScore])
     case gameOver(scores: [PlayerScore])
     case playerLeft(playerID: String)
+    /// Party modes (Duel, Tug of War, Word Battle) — see PartyModels.swift.
+    case party(PartyMsg)
 
     private enum CodingKeys: String, CodingKey {
         case type, player, players, hostId, questionCount, questions, timePerQuestion, theme
         case index, playerId, questionIndex, answerIndex, elapsedMs, correctIndex, scores
+        case v, party
     }
 
     private enum Kind: String, Codable {
-        case hello, lobbyState, gameStart, questionStart, answer, questionResult, gameOver, playerLeft
+        case hello, lobbyState, gameStart, questionStart, answer, questionResult, gameOver, playerLeft, party
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         switch try c.decode(Kind.self, forKey: .type) {
         case .hello:
-            self = .hello(try c.decode(PlayerInfo.self, forKey: .player))
+            self = .hello(try c.decode(PlayerInfo.self, forKey: .player),
+                          version: try c.decodeIfPresent(Int.self, forKey: .v))
         case .lobbyState:
             self = .lobbyState(
                 players: try c.decode([PlayerInfo].self, forKey: .players),
@@ -82,15 +90,18 @@ enum MultiplayerMessage: Codable {
             self = .gameOver(scores: try c.decode([PlayerScore].self, forKey: .scores))
         case .playerLeft:
             self = .playerLeft(playerID: try c.decode(String.self, forKey: .playerId))
+        case .party:
+            self = .party(try c.decode(PartyMsg.self, forKey: .party))
         }
     }
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         switch self {
-        case .hello(let player):
+        case .hello(let player, let version):
             try c.encode(Kind.hello, forKey: .type)
             try c.encode(player, forKey: .player)
+            try c.encodeIfPresent(version, forKey: .v)
         case .lobbyState(let players, let hostID, let questionCount):
             try c.encode(Kind.lobbyState, forKey: .type)
             try c.encode(players, forKey: .players)
@@ -121,6 +132,9 @@ enum MultiplayerMessage: Codable {
         case .playerLeft(let playerID):
             try c.encode(Kind.playerLeft, forKey: .type)
             try c.encode(playerID, forKey: .playerId)
+        case .party(let msg):
+            try c.encode(Kind.party, forKey: .type)
+            try c.encode(msg, forKey: .party)
         }
     }
 }

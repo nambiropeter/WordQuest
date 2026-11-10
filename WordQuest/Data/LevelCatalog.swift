@@ -265,6 +265,22 @@ enum LevelCatalog {
 
     /// Pulls a genuinely random (non-seeded) set of questions across one theme
     /// or, when `theme` is nil, mixed across all themes. Used for local multiplayer.
+    /// Multi-theme version: questions drawn from every id in `themeIDs`
+    /// (empty = all themes), so a room can mix any categories it likes.
+    static func randomQuestions(themeIDs: [String], count: Int) -> [TriviaQuestion] {
+        let ids = themeIDs.isEmpty ? ContentStore.shared.themes.map(\.id) : themeIDs
+        let pool = ids.flatMap { ContentStore.shared.questions(for: $0) }
+        return Array(pool.shuffled().prefix(count)).map { data in
+            let order = Array(data.options.indices).shuffled()
+            return TriviaQuestion(
+                text: data.q,
+                options: order.map { data.options[$0] },
+                correctIndex: order.firstIndex(of: data.answer) ?? 0,
+                difficulty: data.difficulty
+            )
+        }
+    }
+
     static func randomQuestions(theme: GameTheme?, count: Int) -> [TriviaQuestion] {
         let pool: [TriviaQuestionData]
         if let theme {

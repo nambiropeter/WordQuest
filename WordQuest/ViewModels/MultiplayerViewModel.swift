@@ -15,8 +15,19 @@ final class MultiplayerViewModel: ObservableObject {
     @Published private(set) var discoveredHosts: [MultiplayerService.DiscoveredHost] = []
     @Published var connectingToHost: MultiplayerService.DiscoveredHost?
 
-    @Published var selectedTheme: GameTheme?
+    /// Theme ids picked in the room; empty = Mixed (all themes). More than one
+    /// = a multi-theme game.
+    @Published private(set) var selectedThemeIDs: [String] = []
     @Published var questionCount: Int = 8
+
+    // Party modes (Duel, Tug of War, Word Battle) — see PartyHost / PartyModels.
+    @Published private(set) var mode: PartyMode = .classic
+    @Published private(set) var draft = true
+    @Published var partyPlayers: [PartyPlayer] = []
+    @Published var party = PartyState()
+    private var partyHost: PartyHost?
+    /// hello `v` per player id; missing = an older WordQuest (Classic only).
+    private var versions: [String: Int] = [:]
 
     @Published private(set) var questions: [NetworkQuestion] = []
     @Published private(set) var currentIndex = 0
@@ -81,13 +92,25 @@ final class MultiplayerViewModel: ObservableObject {
         setupService()
         service?.startHosting()
         players = [PlayerInfo(id: myID, name: playerName)]
+        partyHost = PartyHost(hostId: myID, hostName: playerName) { [weak self] msg in
+            guard let self else { return }
+            self.service?.send(.party(msg))
+            self.applyParty(msg)
+        }
+        partyHost?.update { $0.themeIds = selectedThemeIDs }
         phase = .lobby
     }
 
     func startGame() {
         guard role == .host, let service else { return }
-        let theme = selectedTheme ?? ContentStore.fallbackTheme
-        let qs = LevelCatalog.randomQuestions(theme: selectedTheme, count: questionCount)
+        if mode != .classic {
+            guard startProblem == nil, let partyHost else { return }
+            partyHost.sync(humans: players)
+            partyHost.start()
+            return
+        }
+        let theme = classicTheme
+        let qs = LevelCatalog.randomQuestions(themeIDs: selectedThemeIDs, count: questionCount)
         guard !qs.isEmpty else { return }
         fullQuestions = qs
         themeForGame = theme
@@ -209,7 +232,7 @@ final class MultiplayerViewModel: ObservableObject {
     }
 
     private func handlePeerConnected(_ peer: MultiplayerService.Peer) {
-        service?.send(.hello(PlayerInfo(id: myID, name: playerName)), to: [peer])
+        service?.send(.hello(PlayerInfo(id: myID, name: playerName), version: MultiplayerMessage.partyVersion), to: [peer])
         if role == .host {
             broadcastLobby()
         }
@@ -220,6 +243,7 @@ final class MultiplayerViewModel: ObservableObject {
         players.removeAll { $0.id == id }
         peerIDMap[peer] = nil
         if role == .host {
+            partyHost?.remove(id)
             broadcastLobby()
         }
     }
@@ -230,8 +254,9 @@ final class MultiplayerViewModel: ObservableObject {
 
     private func handleMessage(_ message: MultiplayerMessage, from peer: MultiplayerService.Peer) {
         switch message {
-        case .hello(let info):
+        case .hello(let info, let version):
             peerIDMap[peer] = info.id
+            versions[info.id] = version ?? 1
             if role == .host, !players.contains(where: { $0.id == info.id }) {
                 players.append(info)
                 // Defensive: if this hello arrives after startGame() already
@@ -242,11 +267,16 @@ final class MultiplayerViewModel: ObservableObject {
                 }
                 broadcastLobby()
             }
+            if role == .host, partyHost?.isInLobby == true {
+                partyHost?.sync(humans: players)
+            }
         case .lobbyState(let ps, _, let count):
             guard role == .client else { return }
             players = ps
             questionCount = count
-            phase = .lobby
+            // Only the first lobbyState moves a guest into the room; later ones
+            // (sent whenever someone joins) must not pull them out of a game.
+            if phase == .browsing || phase == .roleSelect { phase = .lobby }
         case .gameStart(let qs, let time, let theme):
             questions = qs
             timePerQuestion = time
@@ -272,12 +302,82 @@ final class MultiplayerViewModel: ObservableObject {
             checkChampionAchievement(finalScores)
         case .playerLeft(let id):
             players.removeAll { $0.id == id }
+        case .party(let msg):
+            if role == .host {
+                guard let id = peerIDMap[peer] else { return }
+                partyHost?.handle(msg, from: id)
+            } else {
+                applyParty(msg)
+            }
         }
     }
 
     private func checkChampionAchievement(_ finalScores: [PlayerScore]) {
         guard finalScores.count > 1, finalScores.first?.id == myID else { return }
         GameCenterManager.shared.reportAchievement(GameCenterManager.AchievementID.multiplayerChampion)
+    }
+
+    // MARK: - Party plumbing (needs the private state above)
+
+    func versionOf(_ id: String) -> Int? { versions[id] }
+
+    func partyHostStartProblem(outdated: [String]) -> String? {
+        partyHost?.startProblem(outdated: outdated)
+    }
+
+    func updatePartySettings(_ change: (inout PartyHost.Settings) -> Void) {
+        guard let partyHost else { return }
+        partyHost.update(change)
+    }
+
+    func setSelectedThemes(_ ids: [String]) { selectedThemeIDs = ids }
+
+    func setPartySettings(mode: PartyMode, themeIds: [String], draft: Bool) {
+        self.mode = mode
+        self.draft = draft
+        self.selectedThemeIDs = themeIds
+    }
+
+    func addBot() { partyHost?.addBot() }
+    func removeBot(_ id: String) { partyHost?.removeBot(id) }
+    func moveToTeam(_ id: String, _ team: Int) { partyHost?.setTeam(id, team) }
+
+    func sendParty(_ msg: PartyMsg) {
+        if role == .host { partyHost?.handle(msg, from: myID) } else { service?.send(.party(msg)) }
+    }
+
+    func setPhasePlaying() { phase = .playing }
+
+    /// Converts the party result into the classic `scores` list so the existing
+    /// results screen (ranking, share card, Game Center) works unchanged.
+    func finishPartyMatch(_ msg: PartyMsg) {
+        let stats = Dictionary(uniqueKeysWithValues: (msg.stats ?? []).map { ($0.playerId, $0) })
+        scores = partyPlayers.map { p in
+            PlayerScore(id: p.id, name: p.name, score: party.scores[p.id] ?? 0,
+                        correctCount: stats[p.id].map { mode == .battle ? $0.words : $0.correct } ?? 0)
+        }
+        .sorted { $0.score > $1.score }
+        phase = .results
+        let iWon = mode == .duel ? msg.winnerId == myID : (msg.winnerTeam ?? -1) == myTeam
+        if iWon, partyPlayers.contains(where: { !$0.isBot && $0.id != myID }) {
+            GameCenterManager.shared.reportAchievement(GameCenterManager.AchievementID.multiplayerChampion)
+        }
+    }
+
+    /// Host: return everyone from the results screen to the room to change mode/teams.
+    func backToRoom() {
+        guard role == .host else { return }
+        partyHost?.stop()
+        partyHost?.sync(humans: players)
+        phase = .lobby
+        broadcastLobby()
+        service?.send(.party(.make("room") {
+            $0.players = partyHost?.players
+            $0.mode = mode
+            $0.themeIds = selectedThemeIDs
+            $0.draft = draft
+            $0.reason = "lobby"
+        }))
     }
 
     var isHost: Bool { role == .host }
@@ -294,6 +394,12 @@ final class MultiplayerViewModel: ObservableObject {
 
     func leaveGame() {
         timer?.invalidate()
+        partyHost?.stop()
+        partyHost = nil
+        party = PartyState()
+        partyPlayers = []
+        versions = [:]
+        mode = .classic
         service?.disconnect()
         service = nil
         phase = .roleSelect

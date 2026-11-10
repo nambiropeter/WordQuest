@@ -14,6 +14,30 @@ struct MultiplayerResultsView: View {
                         .symbolEffect(.bounce, value: vm.scores.count)
                     Text("Game Over")
                         .font(.system(.title, design: .rounded, weight: .heavy))
+                    if let headline = partyHeadline {
+                        Text(headline)
+                            .font(.system(.headline, design: .rounded, weight: .bold))
+                            .foregroundStyle(partyHeadlineColor)
+                    }
+                    if vm.mode.isTeamMode {
+                        HStack(spacing: 12) {
+                            ForEach(0..<2, id: \.self) { team in
+                                VStack(spacing: 2) {
+                                    Text(PartyTeams.names[team])
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(Color(hex: PartyTeams.colors[team]))
+                                    Text("\(vm.teamScore(team))")
+                                        .font(.system(.title2, design: .rounded, weight: .heavy))
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(Color(hex: PartyTeams.colors[team]).opacity(0.12))
+                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                            }
+                        }
+                        .padding(.horizontal)
+                        .padding(.top, 4)
+                    }
                     if let rank = vm.myRank {
                         Text("You finished #\(rank) of \(vm.scores.count)")
                             .font(.subheadline)
@@ -73,6 +97,17 @@ struct MultiplayerResultsView: View {
                                 .foregroundStyle(.white)
                                 .clipShape(RoundedRectangle(cornerRadius: 16))
                         }
+                        Button {
+                            vm.backToRoom()
+                        } label: {
+                            Label("Change Mode or Teams", systemImage: "slider.horizontal.3")
+                                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(Color(.secondarySystemGroupedBackground))
+                                .foregroundStyle(.primary)
+                                .clipShape(RoundedRectangle(cornerRadius: 16))
+                        }
                     } else {
                         Text("Waiting for the host to start a new round…")
                             .font(.footnote)
@@ -92,6 +127,25 @@ struct MultiplayerResultsView: View {
                 .padding(.bottom, 24)
             }
         }
+    }
+
+    private var partyHeadline: String? {
+        guard vm.mode != .classic, let r = vm.party.result else { return nil }
+        if r.reason == "left" && vm.mode == .duel { return "Your rival left the game" }
+        if vm.mode == .duel {
+            if r.winnerId == vm.myID { return "You won the duel!" }
+            if r.winnerId == "" { return "It's a draw!" }
+            return "\(vm.partyPlayer(r.winnerId)?.name ?? "Your rival") won the duel"
+        }
+        guard let w = r.winnerTeam, w >= 0 else { return "It's a draw!" }
+        return w == vm.myTeam ? "Your team won!" : "\(PartyTeams.names[w]) won"
+    }
+
+    private var partyHeadlineColor: Color {
+        guard let r = vm.party.result else { return .primary }
+        if vm.mode == .duel { return r.winnerId == vm.myID ? .green : .secondary }
+        guard let w = r.winnerTeam, w >= 0 else { return .secondary }
+        return Color(hex: PartyTeams.colors[w])
     }
 
     private func rankBadge(_ rank: Int) -> some View {

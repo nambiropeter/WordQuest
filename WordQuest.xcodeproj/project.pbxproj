@@ -8,14 +8,17 @@
 
 /* Begin PBXBuildFile section */
 		00A5492F956BDC6DE6DE3A27 /* SeededGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 924C794BD611A3437F977BC4 /* SeededGenerator.swift */; };
+		019456C67BCFA1AA1DFD7DC0 /* PartyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF647946A8D482E6886B5CF6 /* PartyModels.swift */; };
 		022C5536BDFAD01091E1EB96 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EB3364EB7E33E253D874B73 /* SettingsStore.swift */; };
 		06BE06BAD5D662040410776E /* CoreHaptics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5362F8488E0D91BA800EDAA2 /* CoreHaptics.framework */; };
 		0B27D55AFD427C225D3401F2 /* TriviaActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0F90ECAA77A4CFCECFA444C /* TriviaActivityManager.swift */; };
 		1026EEA8CD44A7D927216436 /* words_science.json in Resources */ = {isa = PBXBuildFile; fileRef = 3070D60CBEB480CEEC85D704 /* words_science.json */; };
 		103E86CDFFB3B20FF204B9A1 /* MultiplayerRoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1282DD331A55E309789CA455 /* MultiplayerRoomView.swift */; };
 		1BA2F2901656970931E45CC5 /* MultiplayerLobbyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE4F6EFD328F990EBBB27CE /* MultiplayerLobbyView.swift */; };
+		1F06F162DAB5CFAB7FA545DD /* PartyBattleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E3C09C7E33F5D24921B5FDA /* PartyBattleView.swift */; };
 		2150794C660C255CE23F3928 /* GameKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 06AA8FDECC3E60FCB871EDD4 /* GameKit.framework */; };
 		215637B2F880F04000AA96A4 /* LevelProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31DC99756E71A7AEEA26D09F /* LevelProgress.swift */; };
+		234619B03D36CBB28503DB08 /* PartyHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3002CCADD69BCC0EA111DD2 /* PartyHost.swift */; };
 		239AC8F9209496961A9F6C76 /* words_geography.json in Resources */ = {isa = PBXBuildFile; fileRef = AC2474798926511DC43D8CB6 /* words_geography.json */; };
 		2423D81D1FE9015D67C89A6B /* trivia_sports.json in Resources */ = {isa = PBXBuildFile; fileRef = 30E928C461E5AFFB3E8FF0DE /* trivia_sports.json */; };
 		25CAE0BD928B45EC9401DC87 /* WordSearchModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A659B7231BC5FEA5E9FA0E8 /* WordSearchModels.swift */; };
@@ -31,6 +34,7 @@
 		400BDDCAD7D2A496C4C5A467 /* TriviaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FFF2BB5A3079D6E32588F5 /* TriviaView.swift */; };
 		427C6F768225D4D5F84086B6 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBF3ACE34CFCE509510A3B0 /* Theme.swift */; };
 		4A5750CE79AC496B83BB9CC2 /* TriviaActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3A6C62F495E2B3C42CEE50 /* TriviaActivityAttributes.swift */; };
+		4B30DC432F4419EBC96C1D0C /* PartyGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1107E9019A32B5F8F62707 /* PartyGameView.swift */; };
 		4D72DADB7EFEA943D0917019 /* StarsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DC56F60E11D9B900D5E0758 /* StarsView.swift */; };
 		50D422A9D2CF34640D2E37EC /* WordQuestActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC86F431B3B775ED90BD9E51 /* WordQuestActivityBundle.swift */; };
 		5263B71BE739EA29A00D8DDB /* WordSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74999D02D1C87DA06E18A211 /* WordSearchViewModel.swift */; };
@@ -53,6 +57,7 @@
 		8BE7D8AE8EC9BDA11DE93A9D /* LevelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F3FFB5E208125EB7055BF78 /* LevelCatalog.swift */; };
 		92AC64AEA5C4B562119E8173 /* MultiplayerResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F98AF533866EABABE489EC8 /* MultiplayerResultsView.swift */; };
 		97D3E462235709174838B251 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBF3ACE34CFCE509510A3B0 /* Theme.swift */; };
+		A5F6E592032D215C99F44BA5 /* MultiplayerViewModel+Party.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F2C81238760FD990C06AA82 /* MultiplayerViewModel+Party.swift */; };
 		A7543A655FDDC9F41E10EA22 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CE8B7A3815032C6D6F31B7F /* HomeView.swift */; };
 		AD71DD46FA6728804EEDB935 /* words_food.json in Resources */ = {isa = PBXBuildFile; fileRef = E0252DB5C69917DE5B242C92 /* words_food.json */; };
 		AFB1D171C4DA1103C656AE97 /* words_animals.json in Resources */ = {isa = PBXBuildFile; fileRef = DAEC57D185265A437660F796 /* words_animals.json */; };
@@ -112,6 +117,7 @@
 		1282DD331A55E309789CA455 /* MultiplayerRoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerRoomView.swift; sourceTree = "<group>"; };
 		13F5B4F580EB95F76E08295E /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		1CFCAD33A8FFD4452E7C5D37 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		1E3C09C7E33F5D24921B5FDA /* PartyBattleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyBattleView.swift; sourceTree = "<group>"; };
 		286B1F54DE3783AF3672344D /* HapticsPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsPlayer.swift; sourceTree = "<group>"; };
 		2C45DF678226EA4165DA972B /* trivia_movies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = trivia_movies.json; sourceTree = "<group>"; };
 		2D30703AC7468C588B4CD271 /* themes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = themes.json; sourceTree = "<group>"; };
@@ -146,6 +152,7 @@
 		85A2AA6B26F38C7BE7089E99 /* WordQuest.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WordQuest.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		88CDE9A359F2FC6CF3280BF8 /* ShareCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareCardView.swift; sourceTree = "<group>"; };
 		8DC176DF2D975A7E49E3F057 /* SoundManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundManager.swift; sourceTree = "<group>"; };
+		8F2C81238760FD990C06AA82 /* MultiplayerViewModel+Party.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MultiplayerViewModel+Party.swift"; sourceTree = "<group>"; };
 		8F98AF533866EABABE489EC8 /* MultiplayerResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerResultsView.swift; sourceTree = "<group>"; };
 		8FFD7D806858BDA9F7144C3C /* AdsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdsManager.swift; sourceTree = "<group>"; };
 		924C794BD611A3437F977BC4 /* SeededGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeededGenerator.swift; sourceTree = "<group>"; };
@@ -160,9 +167,12 @@
 		B785831F8C26CC2B9151A5DA /* ThemeQuickPlaySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeQuickPlaySheet.swift; sourceTree = "<group>"; };
 		B852892C66B598BA1DCDD258 /* HapticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsManager.swift; sourceTree = "<group>"; };
 		BA304EA2826F98E7B158E95E /* ContentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentStore.swift; sourceTree = "<group>"; };
+		BD1107E9019A32B5F8F62707 /* PartyGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyGameView.swift; sourceTree = "<group>"; };
+		BF647946A8D482E6886B5CF6 /* PartyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyModels.swift; sourceTree = "<group>"; };
 		C1FFF2BB5A3079D6E32588F5 /* TriviaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaView.swift; sourceTree = "<group>"; };
 		C2F7D8374E02B9F6202D9872 /* WordSearchGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSearchGenerator.swift; sourceTree = "<group>"; };
 		CA59FC796EF4A3F6C10FEA64 /* MultiplayerModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerModels.swift; sourceTree = "<group>"; };
+		D3002CCADD69BCC0EA111DD2 /* PartyHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyHost.swift; sourceTree = "<group>"; };
 		D9B6DF6F924653CEDDF63E41 /* words_music.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = words_music.json; sourceTree = "<group>"; };
 		D9CF183493D4B59121ABA72E /* words_movies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = words_movies.json; sourceTree = "<group>"; };
 		DAEC57D185265A437660F796 /* words_animals.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = words_animals.json; sourceTree = "<group>"; };
@@ -262,6 +272,7 @@
 				E3132AEE2477B209E9128369 /* HouseAd.swift */,
 				31DC99756E71A7AEEA26D09F /* LevelProgress.swift */,
 				CA59FC796EF4A3F6C10FEA64 /* MultiplayerModels.swift */,
+				BF647946A8D482E6886B5CF6 /* PartyModels.swift */,
 				3BBF3ACE34CFCE509510A3B0 /* Theme.swift */,
 				5D6D63B261BC2597AE5557D2 /* TriviaModels.swift */,
 				0A659B7231BC5FEA5E9FA0E8 /* WordSearchModels.swift */,
@@ -281,6 +292,7 @@
 			isa = PBXGroup;
 			children = (
 				96CCAA3849DF4ABE723E9575 /* MultiplayerViewModel.swift */,
+				8F2C81238760FD990C06AA82 /* MultiplayerViewModel+Party.swift */,
 				F05F59A29322BF6343168FEF /* TriviaViewModel.swift */,
 				74999D02D1C87DA06E18A211 /* WordSearchViewModel.swift */,
 			);
@@ -302,6 +314,8 @@
 				4AE4F6EFD328F990EBBB27CE /* MultiplayerLobbyView.swift */,
 				8F98AF533866EABABE489EC8 /* MultiplayerResultsView.swift */,
 				1282DD331A55E309789CA455 /* MultiplayerRoomView.swift */,
+				1E3C09C7E33F5D24921B5FDA /* PartyBattleView.swift */,
+				BD1107E9019A32B5F8F62707 /* PartyGameView.swift */,
 			);
 			path = Multiplayer;
 			sourceTree = "<group>";
@@ -349,6 +363,7 @@
 			isa = PBXGroup;
 			children = (
 				472668650FBA9C3105B9B35E /* MultiplayerService.swift */,
+				D3002CCADD69BCC0EA111DD2 /* PartyHost.swift */,
 			);
 			path = Multiplayer;
 			sourceTree = "<group>";
@@ -587,8 +602,13 @@
 				92AC64AEA5C4B562119E8173 /* MultiplayerResultsView.swift in Sources */,
 				103E86CDFFB3B20FF204B9A1 /* MultiplayerRoomView.swift in Sources */,
 				E358167917410FA7F2B74CA4 /* MultiplayerService.swift in Sources */,
+				A5F6E592032D215C99F44BA5 /* MultiplayerViewModel+Party.swift in Sources */,
 				7DBB2151598D9BFFCB6D458E /* MultiplayerViewModel.swift in Sources */,
 				DD3B7C098213C828AAA1A596 /* NativeAdCard.swift in Sources */,
+				1F06F162DAB5CFAB7FA545DD /* PartyBattleView.swift in Sources */,
+				4B30DC432F4419EBC96C1D0C /* PartyGameView.swift in Sources */,
+				234619B03D36CBB28503DB08 /* PartyHost.swift in Sources */,
+				019456C67BCFA1AA1DFD7DC0 /* PartyModels.swift in Sources */,
 				3ED6BBCF7C6A838C5AA7816F /* ResultOverlay.swift in Sources */,
 				DBCEB84ED4FFCB7BE623C8A7 /* RootView.swift in Sources */,
 				88EAC24B49085BA7DF7D5ED3 /* Router.swift in Sources */,

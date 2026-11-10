@@ -20,7 +20,11 @@ struct MultiplayerLobbyView: View {
             case .lobby:
                 MultiplayerRoomView(vm: vm)
             case .playing:
-                MultiplayerGameView(vm: vm)
+                if vm.mode == .classic {
+                    MultiplayerGameView(vm: vm)
+                } else {
+                    PartyGameView(vm: vm)
+                }
             case .results:
                 MultiplayerResultsView(vm: vm, onLeave: leaveAndPop)
             }
@@ -41,9 +45,30 @@ struct MultiplayerLobbyView: View {
             }
         }
         .onAppear {
+            #if DEBUG
+            // Test hook: `-screenshotRoute multiplayer -partyMode duel|tug|battle [-partyBots N] [-partyStart YES]`
+            // hosts a room in that mode, fills it with bots and (optionally) starts.
+            if UserDefaults.standard.bool(forKey: "partyJoin"), vm.phase == .roleSelect {
+                vm.startBrowsing()
+                Task { @MainActor in
+                    while vm.discoveredHosts.isEmpty { try? await Task.sleep(for: .milliseconds(500)) }
+                    vm.joinHost(vm.discoveredHosts[0])
+                }
+            }
+                        if let raw = UserDefaults.standard.string(forKey: "partyMode"), let mode = PartyMode(rawValue: raw), vm.phase == .roleSelect {
+                vm.startHosting()
+                vm.setMode(mode)
+                let bots = UserDefaults.standard.object(forKey: "partyBots") == nil ? 1 : UserDefaults.standard.integer(forKey: "partyBots")
+                for _ in 0..<(mode == .duel ? 1 : bots) { vm.addBot() }
+                if UserDefaults.standard.bool(forKey: "partyStart") {
+                    let wait = max(1.5, UserDefaults.standard.double(forKey: "partyStartAfter"))
+                    DispatchQueue.main.asyncAfter(deadline: .now() + wait) { vm.startGame() }
+                }
+            }
+            #endif
             guard !appliedInitialTheme, let initialTheme else { return }
             appliedInitialTheme = true
-            vm.selectedTheme = initialTheme
+            vm.toggleTheme(initialTheme.id)
         }
     }
 

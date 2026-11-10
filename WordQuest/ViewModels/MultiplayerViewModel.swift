@@ -212,6 +212,15 @@ final class MultiplayerViewModel: ObservableObject {
         phase = .browsing
     }
 
+    #if DEBUG
+    func debugJoin(address: String, port: UInt16) {
+        role = .client
+        setupService()
+        phase = .browsing
+        service?.debugConnect(address: address, port: port)
+    }
+    #endif
+
     func joinHost(_ host: MultiplayerService.DiscoveredHost) {
         connectingToHost = host
         service?.connect(to: host)

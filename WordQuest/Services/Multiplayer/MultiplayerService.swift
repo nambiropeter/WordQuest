@@ -120,6 +120,14 @@ final class MultiplayerService: ObservableObject {
         discoveredHosts = []
     }
 
+    #if DEBUG
+    /// Test hook: connect straight to `address:port` (e.g. an Android emulator host via adb forward).
+    func debugConnect(address: String, port: UInt16) {
+        guard let p = NWEndpoint.Port(rawValue: port) else { return }
+        attach(NWConnection(host: NWEndpoint.Host(address), port: p, using: Self.tcpParameters()), id: "debug-host")
+    }
+    #endif
+
     func connect(to host: DiscoveredHost) {
         attach(NWConnection(to: host.endpoint, using: Self.tcpParameters()), id: host.id)
     }

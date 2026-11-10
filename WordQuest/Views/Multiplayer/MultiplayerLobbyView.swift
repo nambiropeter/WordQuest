@@ -48,7 +48,11 @@ struct MultiplayerLobbyView: View {
             #if DEBUG
             // Test hook: `-screenshotRoute multiplayer -partyMode duel|tug|battle [-partyBots N] [-partyStart YES]`
             // hosts a room in that mode, fills it with bots and (optionally) starts.
-            if UserDefaults.standard.bool(forKey: "partyJoin"), vm.phase == .roleSelect {
+            if let addr = UserDefaults.standard.string(forKey: "partyJoinAddress"), vm.phase == .roleSelect {
+                let parts = addr.split(separator: ":")
+                vm.debugJoin(address: String(parts[0]), port: UInt16(parts[1]) ?? 0)
+            }
+                        if UserDefaults.standard.bool(forKey: "partyJoin"), vm.phase == .roleSelect {
                 vm.startBrowsing()
                 Task { @MainActor in
                     while vm.discoveredHosts.isEmpty { try? await Task.sleep(for: .milliseconds(500)) }

@@ -53,7 +53,15 @@ final class MultiplayerService: ObservableObject {
 
     func startHosting() {
         do {
+            #if DEBUG
+            // Test hook: a fixed port lets the Android emulator connect straight to a simulator host.
+            let port = UInt16(UserDefaults.standard.integer(forKey: "partyPort"))
+            let listener = port > 0
+                ? try NWListener(using: Self.tcpParameters(), on: NWEndpoint.Port(rawValue: port)!)
+                : try NWListener(using: Self.tcpParameters())
+            #else
             let listener = try NWListener(using: Self.tcpParameters())
+            #endif
             listener.service = NWListener.Service(name: displayName, type: Self.serviceType)
             listener.stateUpdateHandler = { state in
                 if case .failed(let error) = state {

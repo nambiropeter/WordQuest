@@ -104,9 +104,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 }
 
 final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
-    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem) async -> Bool {
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem,
+                     completionHandler: @escaping (Bool) -> Void) {
         Self.handle(shortcutItem)
-        return true
+        completionHandler(true)
     }
 
     static func handle(_ item: UIApplicationShortcutItem) {

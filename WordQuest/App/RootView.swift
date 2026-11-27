@@ -2,6 +2,8 @@ import SwiftUI
 
 struct RootView: View {
     @StateObject private var router = Router()
+    @ObservedObject private var deepLinks = DeepLinkCenter.shared
+    @EnvironmentObject private var progress: ProgressStore
 
     var body: some View {
         NavigationStack(path: $router.path) {
@@ -15,9 +17,11 @@ struct RootView: View {
                     case .wordSearchGame(let theme, let level):
                         WordSearchView(theme: theme, level: level)
                             .id(router.session)
+                            .onAppear { ContinueTracker.played(mode: .wordSearch, theme: theme) }
                     case .triviaGame(let theme, let level):
                         TriviaView(theme: theme, level: level)
                             .id(router.session)
+                            .onAppear { ContinueTracker.played(mode: .trivia, theme: theme) }
                     case .settings:
                         SettingsView()
                     case .multiplayer(let theme):
@@ -27,8 +31,23 @@ struct RootView: View {
         }
         .environmentObject(router)
         .tint(.purple)
+        // Widgets, Quick Actions and Siri/Shortcuts all arrive as wordquest:// links.
+        .onOpenURL { open($0) }
+        .onReceive(deepLinks.$pending.compactMap { $0 }) { url in
+            deepLinks.pending = nil
+            open(url)
+        }
+        .onChange(of: progress.levelsCompleted) { ContinueTracker.refresh() }
+        .onChange(of: progress.totalStars) { ContinueTracker.refresh() }
         .task {
+            ContinueTracker.refresh()
             #if DEBUG
+            // Test hook: `-openURL wordquest://...` follows a link as if a widget,
+            // Quick Action or Siri sent it (simctl openurl stops at a confirm dialog).
+            if let raw = UserDefaults.standard.string(forKey: "openURL"), let url = URL(string: raw) {
+                open(url)
+                return
+            }
             // App Store screenshots: `-screenshotRoute <route>` opens that screen
             // directly and keeps Game Center / ad consent sheets out of the shot.
             if UserDefaults.standard.string(forKey: "screenshotRoute") != nil {
@@ -39,6 +58,33 @@ struct RootView: View {
             GameCenterManager.shared.authenticate()
             AdsManager.shared.start()
         }
+    }
+
+    private func open(_ url: URL) {
+        guard let link = DeepLink(url: url) else { return }
+        router.popToRoot()
+        switch link {
+        case .continueLast:
+            if let s = ContinueSnapshot.load(), let mode = GameMode(rawValue: s.mode) {
+                play(mode, theme: ContentStore.shared.theme(id: s.themeId))
+            }
+        case .play(let mode, let themeId):
+            if let themeId, ContentStore.shared.themes.contains(where: { $0.id == themeId }) {
+                play(mode, theme: ContentStore.shared.theme(id: themeId))
+            } else {
+                router.push(.themeSelect(mode))
+            }
+        case .multiplayer:
+            router.push(.multiplayer(nil))
+        }
+    }
+
+    /// Opens the next level of a theme, with its level map underneath so Back
+    /// lands somewhere sensible.
+    private func play(_ mode: GameMode, theme: GameTheme) {
+        let level = progress.furthestReachedLevel(for: mode, theme: theme)
+        router.push(.levelMap(mode, theme))
+        router.push(mode == .wordSearch ? .wordSearchGame(theme, level) : .triviaGame(theme, level))
     }
 
     #if DEBUG
@@ -59,6 +105,8 @@ struct RootView: View {
             return .triviaGame(store.theme(id: parts[1]), Int(parts[2]) ?? 1)
         case "multiplayer":
             return .multiplayer(nil)
+        case "settings":
+            return .settings
         default:
             return nil
         }

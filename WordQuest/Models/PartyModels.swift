@@ -11,7 +11,7 @@ import Foundation
 ///
 /// Mirrored by Android's `models/PartyModels.kt` — keep both in sync.
 enum PartyMode: String, Codable, CaseIterable, Identifiable {
-    case classic, duel, tug, battle
+    case classic, duel, tug, battle, race
     var id: String { rawValue }
 
     var title: String {
@@ -20,6 +20,16 @@ enum PartyMode: String, Codable, CaseIterable, Identifiable {
         case .duel: return "Duel"
         case .tug: return "Tug of War"
         case .battle: return "Word Battle"
+        case .race: return "Word Race"
+        }
+    }
+
+    /// Label for the room's mode picker, short enough for five segments.
+    var pickerTitle: String {
+        switch self {
+        case .battle: return "Battle"
+        case .race: return "Race"
+        default: return title
         }
     }
 
@@ -29,6 +39,7 @@ enum PartyMode: String, Codable, CaseIterable, Identifiable {
         case .duel: return "1 vs 1 trivia: speed round, steal round, double-points final."
         case .tug: return "Two teams. Fast correct answers pull the rope to your side."
         case .battle: return "Two teams race to find words on one shared word search grid."
+        case .race: return "Every player for themselves on one word search grid. First to find a word scores it."
         }
     }
 
@@ -38,10 +49,18 @@ enum PartyMode: String, Codable, CaseIterable, Identifiable {
         case .duel: return "bolt.fill"
         case .tug: return "arrow.left.and.right"
         case .battle: return "square.grid.3x3.fill"
+        case .race: return "flag.checkered"
         }
     }
 
     var isTeamMode: Bool { self == .tug || self == .battle }
+
+    /// Modes played on the shared word search grid (Word Battle, Word Race).
+    var isWordSearch: Bool { self == .battle || self == .race }
+
+    /// Lowest `hello.v` a guest needs to play this mode. Word Race arrived in
+    /// v3; a v2 build can't decode `"mode":"race"`, so it must update first.
+    var minVersion: Int { self == .race ? 3 : 2 }
 }
 
 struct PartyPlayer: Codable, Hashable, Identifiable {
@@ -140,6 +159,11 @@ enum PartyTeams {
     static let names = ["Blue Team", "Pink Team"]
 }
 
+/// Word Race: one colour per player (by seat), for their found words.
+enum PartyRacers {
+    static let colors = ["#118AB2", "#EF476F", "#06D6A0", "#FB8500", "#7209B7", "#E9C46A", "#2A9D8F", "#E76F51"]
+}
+
 /// Quick taunts (ids on the wire, text labels in the UI).
 enum PartyReactions {
     static let all: [(id: String, label: String)] = [
@@ -162,6 +186,9 @@ enum PartyGrid {
         let directions = GridDirection.allCases.map(\.delta)
 
         for word in candidates where placed.count < count {
+            // One word inside another (CAT, BOBCAT) would make the short one
+            // findable in two places, so each grid keeps only one of them.
+            guard !placed.contains(where: { $0.contains(word) || word.contains($0) }) else { continue }
             let letters = Array(word)
             var done = false
             for _ in 0..<80 where !done {

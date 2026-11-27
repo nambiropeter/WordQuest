@@ -51,6 +51,16 @@ struct PartyGameView: View {
                     capsule(label: PartyTeams.names[team], score: vm.teamScore(team),
                             color: Color(hex: PartyTeams.colors[team]), mine: vm.myTeam == team)
                 }
+            } else if vm.mode == .race {
+                // Up to 8 racers: scroll, leader first, each in their word colour.
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(vm.partyPlayers.sorted { (vm.party.scores[$0.id] ?? 0) > (vm.party.scores[$1.id] ?? 0) }) { p in
+                            capsule(label: p.name, score: vm.party.scores[p.id] ?? 0, color: vm.claimColor(p.id),
+                                    mine: p.id == vm.myID)
+                        }
+                    }
+                }
             } else {
                 ForEach(vm.partyPlayers) { p in
                     capsule(label: p.name, score: vm.party.scores[p.id] ?? 0, color: theme.primaryColor,

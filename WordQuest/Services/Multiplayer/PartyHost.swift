@@ -128,9 +128,13 @@ final class PartyHost {
         players.removeAll { $0.id == playerId }
         if phase == .lobby || phase == .over { return broadcastRoom() }
         emit(.make("playerLeft") { $0.playerId = playerId })
-        if settings.mode == .duel || !(0...1).allSatisfy({ t in players.contains { $0.teamIndex == t } }) {
-            finish(reason: "left")
+        let over: Bool
+        switch settings.mode {
+        case .duel: over = true
+        case .race: over = players.count < 2
+        default: over = !(0...1).allSatisfy { t in players.contains { $0.teamIndex == t } }
         }
+        if over { finish(reason: "left") }
     }
 
     func addBot() {
@@ -173,6 +177,8 @@ final class PartyHost {
         case .tug, .battle:
             let ok = (0...1).allSatisfy { t in players.contains { $0.teamIndex == t } }
             return ok ? nil : "Each team needs at least one player."
+        case .race:
+            return players.count >= 2 ? nil : "A race needs at least 2 players. Wait for friends or add a bot."
         }
     }
 
@@ -189,7 +195,7 @@ final class PartyHost {
         switch settings.mode {
         case .duel: if settings.draft { beginPick() } else { startRound(themeId: "mixed") }
         case .tug: startRound(themeId: "mixed")
-        case .battle: startBattle()
+        case .battle, .race: startBattle()
         case .classic: break
         }
     }
@@ -545,7 +551,7 @@ final class PartyHost {
         }
     }
 
-    // MARK: - Word Battle
+    // MARK: - Word Battle / Word Race (same grid and claims; Race scores players, not teams)
 
     private func startBattle() {
         phase = .battle
@@ -619,6 +625,14 @@ final class PartyHost {
         case .battle:
             let t0 = teamScore(0), t1 = teamScore(1)
             msg.winnerTeam = reason == "left" ? remainingTeam() : t0 > t1 ? 0 : t1 > t0 ? 1 : -1
+        case .race:
+            // Highest score wins; "" = a tie at the top.
+            let ranked = players.sorted { (scores[$0.id] ?? 0) > (scores[$1.id] ?? 0) }
+            if ranked.count >= 2, scores[ranked[0].id] ?? 0 == scores[ranked[1].id] ?? 0 {
+                msg.winnerId = ""
+            } else {
+                msg.winnerId = ranked.first?.id ?? ""
+            }
         case .classic:
             break
         }

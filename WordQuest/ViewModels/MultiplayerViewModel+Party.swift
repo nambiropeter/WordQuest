@@ -68,6 +68,16 @@ extension MultiplayerViewModel {
     func partyPlayer(_ id: String?) -> PartyPlayer? { partyPlayers.first { $0.id == id } }
     var myTeam: Int { partyPlayer(myID)?.teamIndex ?? 0 }
     var duelOpponent: PartyPlayer? { partyPlayers.first { $0.id != myID } }
+    /// Highlight colour for a player's words: their team's in Word Battle,
+    /// their own (by seat) in Word Race.
+    func claimColor(_ playerId: String?) -> Color {
+        if mode == .race {
+            let seat = partyPlayers.firstIndex { $0.id == playerId } ?? 0
+            return Color(hex: PartyRacers.colors[seat % PartyRacers.colors.count])
+        }
+        return Color(hex: PartyTeams.colors[partyPlayer(playerId)?.teamIndex ?? 0])
+    }
+
     func teamScore(_ team: Int) -> Int {
         partyPlayers.filter { $0.teamIndex == team }.reduce(0) { $0 + (party.scores[$1.id] ?? 0) }
     }
@@ -75,7 +85,7 @@ extension MultiplayerViewModel {
     // MARK: - Host controls
 
     var outdatedPlayers: [String] {
-        players.filter { $0.id != myID && (versionOf($0.id) ?? 1) < MultiplayerMessage.partyVersion }.map(\.name)
+        players.filter { $0.id != myID && (versionOf($0.id) ?? 1) < mode.minVersion }.map(\.name)
     }
 
     var startProblem: String? {

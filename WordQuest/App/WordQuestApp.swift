@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct WordQuestApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var progress = ProgressStore.shared
     @StateObject private var settings = SettingsStore.shared
 

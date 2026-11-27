@@ -33,16 +33,28 @@ enum LevelCatalog {
 
     // MARK: - Word Search
 
+    private static func wordSearchGridSize(forLevel level: Int) -> Int {
+        min(8 + band(forLevel: level), 14)
+    }
+
+    private static func wordSearchWordCount(forLevel level: Int) -> Int {
+        min(5 + band(forLevel: level) / 2, 10)
+    }
+
     static func wordSearchLevel(theme: GameTheme, level: Int) -> WordSearchPuzzle {
         let b = band(forLevel: level)
-        let gridSize = min(8 + b, 14)
-        let wordCount = min(5 + b / 2, 10)
+        let gridSize = wordSearchGridSize(forLevel: level)
         let hintsAllowed = max(1, 3 - b / 4)
         let base = themeSeedBase(theme)
 
-        let pool = ContentStore.shared.words(for: theme.id).filter { $0.count <= gridSize }
-        var rng = SeededGenerator(seed: base * 7919 + level * 13 + 1)
-        let selected = Array(pool.shuffled(using: &rng).prefix(wordCount))
+        // Dealt from a per-theme deck, so words don't repeat level to level.
+        let selected = WordDeck.words(
+            pool: ContentStore.shared.words(for: theme.id),
+            seed: base &* 7919 &+ 1,
+            level: level,
+            gridSize: wordSearchGridSize(forLevel:),
+            wordCount: wordSearchWordCount(forLevel:)
+        )
 
         let (letters, placed) = WordSearchGenerator.generate(
             words: selected,

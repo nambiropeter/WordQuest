@@ -33,11 +33,14 @@
 		3EFD6E8F919F939893F7B642 /* ContentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA304EA2826F98E7B158E95E /* ContentStore.swift */; };
 		400BDDCAD7D2A496C4C5A467 /* TriviaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1FFF2BB5A3079D6E32588F5 /* TriviaView.swift */; };
 		427C6F768225D4D5F84086B6 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBF3ACE34CFCE509510A3B0 /* Theme.swift */; };
+		466FCF3014ABD05686CCB9F2 /* DeepLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE878CED2EB4AA035457742 /* DeepLinks.swift */; };
 		4A5750CE79AC496B83BB9CC2 /* TriviaActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3A6C62F495E2B3C42CEE50 /* TriviaActivityAttributes.swift */; };
 		4B30DC432F4419EBC96C1D0C /* PartyGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1107E9019A32B5F8F62707 /* PartyGameView.swift */; };
 		4D72DADB7EFEA943D0917019 /* StarsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DC56F60E11D9B900D5E0758 /* StarsView.swift */; };
+		50B8596FC757C892C4C55405 /* ContinueSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEB58AC8DCA1E470918BB219 /* ContinueSnapshot.swift */; };
 		50D422A9D2CF34640D2E37EC /* WordQuestActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC86F431B3B775ED90BD9E51 /* WordQuestActivityBundle.swift */; };
 		5263B71BE739EA29A00D8DDB /* WordSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74999D02D1C87DA06E18A211 /* WordSearchViewModel.swift */; };
+		53398833F41386921DE23C11 /* WordDeck.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF387FA969AC432F3537BA76 /* WordDeck.swift */; };
 		5538F3354746ECA70EFA9F6D /* ThemeSelectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB19B10AFD80BDFC9BBA85AF /* ThemeSelectView.swift */; };
 		565E0FC8BDA0FD6AE1937384 /* HapticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B852892C66B598BA1DCDD258 /* HapticsManager.swift */; };
 		599CD04024E9E8B3964D6A14 /* WordQuestApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC497B02065BC62BDECE02E /* WordQuestApp.swift */; };
@@ -57,11 +60,14 @@
 		8BE7D8AE8EC9BDA11DE93A9D /* LevelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F3FFB5E208125EB7055BF78 /* LevelCatalog.swift */; };
 		92AC64AEA5C4B562119E8173 /* MultiplayerResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F98AF533866EABABE489EC8 /* MultiplayerResultsView.swift */; };
 		97D3E462235709174838B251 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBF3ACE34CFCE509510A3B0 /* Theme.swift */; };
+		9ED06BAE27B78ABD5B9D7DC8 /* ContinueWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E4A0EB3FF602983BF7C0B9 /* ContinueWidget.swift */; };
 		A5F6E592032D215C99F44BA5 /* MultiplayerViewModel+Party.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F2C81238760FD990C06AA82 /* MultiplayerViewModel+Party.swift */; };
 		A7543A655FDDC9F41E10EA22 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CE8B7A3815032C6D6F31B7F /* HomeView.swift */; };
+		A98BFD1A679CF58F02CF7296 /* WordQuestIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC73AB0207B61433F762F0B8 /* WordQuestIntents.swift */; };
 		AD71DD46FA6728804EEDB935 /* words_food.json in Resources */ = {isa = PBXBuildFile; fileRef = E0252DB5C69917DE5B242C92 /* words_food.json */; };
 		AFB1D171C4DA1103C656AE97 /* words_animals.json in Resources */ = {isa = PBXBuildFile; fileRef = DAEC57D185265A437660F796 /* words_animals.json */; };
 		B115D508CAC2D550A61059A3 /* TriviaLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504F3D4FEB38AA2D089B7B41 /* TriviaLiveActivity.swift */; };
+		B479E14820E78103F321EDD3 /* ContinueSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEB58AC8DCA1E470918BB219 /* ContinueSnapshot.swift */; };
 		BA34E3D5BC5497EDF5253464 /* trivia_geography.json in Resources */ = {isa = PBXBuildFile; fileRef = 498D94F49A125F5B5DEC221F /* trivia_geography.json */; };
 		BE69F6CA97FBC74860C4C9B4 /* WordSearchGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBF18641A82C5BBBCE863A2A /* WordSearchGridView.swift */; };
 		C1FF31CE2108AB901887FBD1 /* trivia_animals.json in Resources */ = {isa = PBXBuildFile; fileRef = EB447F5736E16A58FF6F17FC /* trivia_animals.json */; };
@@ -129,6 +135,7 @@
 		34F43F65D7E7B24B6C7932DC /* MultiplayerGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerGameView.swift; sourceTree = "<group>"; };
 		374CE0BC47419085ED1475C1 /* trivia_science.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = trivia_science.json; sourceTree = "<group>"; };
 		3BBF3ACE34CFCE509510A3B0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		41CF7616DB6C8FA3404733A5 /* WordQuestActivity.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WordQuestActivity.entitlements; sourceTree = "<group>"; };
 		472668650FBA9C3105B9B35E /* MultiplayerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerService.swift; sourceTree = "<group>"; };
 		498D94F49A125F5B5DEC221F /* trivia_geography.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = trivia_geography.json; sourceTree = "<group>"; };
 		4AE4F6EFD328F990EBBB27CE /* MultiplayerLobbyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerLobbyView.swift; sourceTree = "<group>"; };
@@ -143,6 +150,7 @@
 		6454CDCA4A99DA631C99FF1D /* words_history.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = words_history.json; sourceTree = "<group>"; };
 		650418A2423E0783C8776AF4 /* ResultOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultOverlay.swift; sourceTree = "<group>"; };
 		6DC497B02065BC62BDECE02E /* WordQuestApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordQuestApp.swift; sourceTree = "<group>"; };
+		6EE878CED2EB4AA035457742 /* DeepLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinks.swift; sourceTree = "<group>"; };
 		712408E7D6F19939356CA0CD /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		74999D02D1C87DA06E18A211 /* WordSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSearchViewModel.swift; sourceTree = "<group>"; };
 		7AB85AF85A11CF2E0B5E7EEA /* NativeAdCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdCard.swift; sourceTree = "<group>"; };
@@ -163,16 +171,19 @@
 		AC2474798926511DC43D8CB6 /* words_geography.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = words_geography.json; sourceTree = "<group>"; };
 		AC86F431B3B775ED90BD9E51 /* WordQuestActivityBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordQuestActivityBundle.swift; sourceTree = "<group>"; };
 		AD9BCE6BEAEFFD546745F621 /* GameCenterManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterManager.swift; sourceTree = "<group>"; };
+		AF387FA969AC432F3537BA76 /* WordDeck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordDeck.swift; sourceTree = "<group>"; };
 		B0F90ECAA77A4CFCECFA444C /* TriviaActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaActivityManager.swift; sourceTree = "<group>"; };
 		B785831F8C26CC2B9151A5DA /* ThemeQuickPlaySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeQuickPlaySheet.swift; sourceTree = "<group>"; };
 		B852892C66B598BA1DCDD258 /* HapticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsManager.swift; sourceTree = "<group>"; };
 		BA304EA2826F98E7B158E95E /* ContentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentStore.swift; sourceTree = "<group>"; };
+		BC73AB0207B61433F762F0B8 /* WordQuestIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordQuestIntents.swift; sourceTree = "<group>"; };
 		BD1107E9019A32B5F8F62707 /* PartyGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyGameView.swift; sourceTree = "<group>"; };
 		BF647946A8D482E6886B5CF6 /* PartyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyModels.swift; sourceTree = "<group>"; };
 		C1FFF2BB5A3079D6E32588F5 /* TriviaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaView.swift; sourceTree = "<group>"; };
 		C2F7D8374E02B9F6202D9872 /* WordSearchGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSearchGenerator.swift; sourceTree = "<group>"; };
 		CA59FC796EF4A3F6C10FEA64 /* MultiplayerModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiplayerModels.swift; sourceTree = "<group>"; };
 		D3002CCADD69BCC0EA111DD2 /* PartyHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyHost.swift; sourceTree = "<group>"; };
+		D3E4A0EB3FF602983BF7C0B9 /* ContinueWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContinueWidget.swift; sourceTree = "<group>"; };
 		D9B6DF6F924653CEDDF63E41 /* words_music.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = words_music.json; sourceTree = "<group>"; };
 		D9CF183493D4B59121ABA72E /* words_movies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = words_movies.json; sourceTree = "<group>"; };
 		DAEC57D185265A437660F796 /* words_animals.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = words_animals.json; sourceTree = "<group>"; };
@@ -185,6 +196,7 @@
 		F05F59A29322BF6343168FEF /* TriviaViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaViewModel.swift; sourceTree = "<group>"; };
 		FAACEED40DD27EC50F111A8F /* trivia_music.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = trivia_music.json; sourceTree = "<group>"; };
 		FBF18641A82C5BBBCE863A2A /* WordSearchGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSearchGridView.swift; sourceTree = "<group>"; };
+		FEB58AC8DCA1E470918BB219 /* ContinueSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContinueSnapshot.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -207,6 +219,7 @@
 				BA304EA2826F98E7B158E95E /* ContentStore.swift */,
 				5F3FFB5E208125EB7055BF78 /* LevelCatalog.swift */,
 				924C794BD611A3437F977BC4 /* SeededGenerator.swift */,
+				AF387FA969AC432F3537BA76 /* WordDeck.swift */,
 				C2F7D8374E02B9F6202D9872 /* WordSearchGenerator.swift */,
 			);
 			path = Data;
@@ -235,10 +248,12 @@
 		20FA8EDB814646836195969D /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				6EE878CED2EB4AA035457742 /* DeepLinks.swift */,
 				B852892C66B598BA1DCDD258 /* HapticsManager.swift */,
 				0EB3364EB7E33E253D874B73 /* SettingsStore.swift */,
 				8DC176DF2D975A7E49E3F057 /* SoundManager.swift */,
 				B0F90ECAA77A4CFCECFA444C /* TriviaActivityManager.swift */,
+				BC73AB0207B61433F762F0B8 /* WordQuestIntents.swift */,
 				47D6768BB7C93637EA8FE30C /* Ads */,
 				819F284399B3A2DE1DF7970B /* GameCenter */,
 				99749F00304F1A01800AED9E /* Haptics */,
@@ -354,6 +369,7 @@
 		5203A6018D3B29BEAF484474 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				FEB58AC8DCA1E470918BB219 /* ContinueSnapshot.swift */,
 				0D3A6C62F495E2B3C42CEE50 /* TriviaActivityAttributes.swift */,
 			);
 			path = Shared;
@@ -451,8 +467,10 @@
 		B656AB105D45276FEF6A2E5C /* WordQuestActivity */ = {
 			isa = PBXGroup;
 			children = (
+				D3E4A0EB3FF602983BF7C0B9 /* ContinueWidget.swift */,
 				1CFCAD33A8FFD4452E7C5D37 /* Info.plist */,
 				504F3D4FEB38AA2D089B7B41 /* TriviaLiveActivity.swift */,
+				41CF7616DB6C8FA3404733A5 /* WordQuestActivity.entitlements */,
 				AC86F431B3B775ED90BD9E51 /* WordQuestActivityBundle.swift */,
 			);
 			path = WordQuestActivity;
@@ -516,7 +534,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					7220E31253ED29937E752F2B = {
 						DevelopmentTeam = 84LN324B84;
@@ -588,6 +606,8 @@
 				E2462B69F6845B67EEFC14EE /* AdsManager.swift in Sources */,
 				E55B72B4823FF103E56B6281 /* AppRoute.swift in Sources */,
 				3EFD6E8F919F939893F7B642 /* ContentStore.swift in Sources */,
+				50B8596FC757C892C4C55405 /* ContinueSnapshot.swift in Sources */,
+				466FCF3014ABD05686CCB9F2 /* DeepLinks.swift in Sources */,
 				EB0EFEE4800B9C19CC4696A7 /* GameCenterManager.swift in Sources */,
 				565E0FC8BDA0FD6AE1937384 /* HapticsManager.swift in Sources */,
 				E61B47B8D8CAA4499B500376 /* HapticsPlayer.swift in Sources */,
@@ -627,7 +647,9 @@
 				715BAF7EDB9B7BD6F32BA069 /* TriviaModels.swift in Sources */,
 				400BDDCAD7D2A496C4C5A467 /* TriviaView.swift in Sources */,
 				35EED5FF263A23CB4949E13F /* TriviaViewModel.swift in Sources */,
+				53398833F41386921DE23C11 /* WordDeck.swift in Sources */,
 				599CD04024E9E8B3964D6A14 /* WordQuestApp.swift in Sources */,
+				A98BFD1A679CF58F02CF7296 /* WordQuestIntents.swift in Sources */,
 				605EB5A36B25D159636C2D17 /* WordSearchGenerator.swift in Sources */,
 				BE69F6CA97FBC74860C4C9B4 /* WordSearchGridView.swift in Sources */,
 				25CAE0BD928B45EC9401DC87 /* WordSearchModels.swift in Sources */,
@@ -640,6 +662,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B479E14820E78103F321EDD3 /* ContinueSnapshot.swift in Sources */,
+				9ED06BAE27B78ABD5B9D7DC8 /* ContinueWidget.swift in Sources */,
 				427C6F768225D4D5F84086B6 /* Theme.swift in Sources */,
 				4A5750CE79AC496B83BB9CC2 /* TriviaActivityAttributes.swift in Sources */,
 				B115D508CAC2D550A61059A3 /* TriviaLiveActivity.swift in Sources */,
@@ -792,14 +816,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = WordQuest/WordQuest.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = WordQuest/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mamatiquest.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -813,14 +837,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = WordQuest/WordQuest.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = WordQuest/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mamatiquest.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -830,7 +854,8 @@
 		A5D679CE6CB68967C6E0CB9A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CURRENT_PROJECT_VERSION = 6;
+				CODE_SIGN_ENTITLEMENTS = WordQuestActivity/WordQuestActivity.entitlements;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = WordQuestActivity/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -838,7 +863,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mamatiquest.app.activity;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = NO;
@@ -850,7 +875,8 @@
 		D3DC81A68E4EDC7B6E491AF5 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CURRENT_PROJECT_VERSION = 6;
+				CODE_SIGN_ENTITLEMENTS = WordQuestActivity/WordQuestActivity.entitlements;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = WordQuestActivity/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -858,7 +884,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mamatiquest.app.activity;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = NO;

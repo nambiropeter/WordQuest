@@ -88,7 +88,7 @@ struct MultiplayerRoomView: View {
 
                 Picker("Mode", selection: Binding(get: { vm.mode }, set: { vm.setMode($0) })) {
                     ForEach(PartyMode.allCases) { mode in
-                        Text(mode.title).tag(mode)
+                        Text(mode.pickerTitle).tag(mode)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -102,7 +102,7 @@ struct MultiplayerRoomView: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(vm.mode == .battle ? "WORD THEMES" : "THEMES")
+                    Text(vm.mode.isWordSearch ? "WORD THEMES" : "THEMES")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -226,7 +226,7 @@ struct MultiplayerRoomView: View {
 
             VStack(spacing: 0) {
                 ForEach(Array(list.enumerated()), id: \.element.id) { index, player in
-                    playerRow(id: player.id, name: player.name, bot: player.bot, tint: .blue)
+                    playerRow(id: player.id, name: player.name, bot: player.bot, tint: vm.mode == .race ? vm.claimColor(player.id) : .blue)
                     if index < list.count - 1 {
                         Divider().padding(.leading, 44)
                     }
@@ -296,7 +296,7 @@ struct MultiplayerRoomView: View {
                 Text("(You)").font(.caption).foregroundStyle(.secondary)
             } else if bot {
                 Text("(Bot)").font(.caption).foregroundStyle(.secondary)
-            } else if vm.isHost && vm.mode != .classic && (vm.versionOf(id) ?? 1) < MultiplayerMessage.partyVersion {
+            } else if vm.isHost && vm.mode != .classic && (vm.versionOf(id) ?? 1) < vm.mode.minVersion {
                 Text("needs update").font(.caption).foregroundStyle(.orange)
             }
             Spacer()

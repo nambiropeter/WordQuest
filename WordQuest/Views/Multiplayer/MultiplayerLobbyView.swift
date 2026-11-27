@@ -46,7 +46,7 @@ struct MultiplayerLobbyView: View {
         }
         .onAppear {
             #if DEBUG
-            // Test hook: `-screenshotRoute multiplayer -partyMode duel|tug|battle [-partyBots N] [-partyStart YES]`
+            // Test hook: `-screenshotRoute multiplayer -partyMode duel|tug|battle|race [-partyBots N] [-partyStart YES]`
             // hosts a room in that mode, fills it with bots and (optionally) starts.
             if let addr = UserDefaults.standard.string(forKey: "partyJoinAddress"), vm.phase == .roleSelect {
                 let parts = addr.split(separator: ":")

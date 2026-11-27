@@ -63,6 +63,22 @@ targets:
         NSBonjourServices:
           - _wq-trivia._tcp
         NSSupportsLiveActivities: true
+        # wordquest:// links from the widgets, Quick Actions and App Shortcuts.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.mamatiquest.app
+            CFBundleURLSchemes:
+              - wordquest
+        # Long-press the app icon. "Continue" is added at runtime (ContinueTracker).
+        UIApplicationShortcutItems:
+          - UIApplicationShortcutItemType: wordquest://play/wordSearch
+            UIApplicationShortcutItemTitle: Word Search
+            UIApplicationShortcutItemIconSymbolName: square.grid.3x3.fill
+          - UIApplicationShortcutItemType: wordquest://play/trivia
+            UIApplicationShortcutItemTitle: Trivia
+            UIApplicationShortcutItemIconSymbolName: questionmark.circle.fill
+          - UIApplicationShortcutItemType: wordquest://multiplayer
+            UIApplicationShortcutItemTitle: Play with Friends
+            UIApplicationShortcutItemIconSymbolName: person.2.fill
         NSSupportsLiveActivitiesFrequentUpdates: false
         # Meta Audience Network's SKAdNetwork IDs (install attribution without
         # tracking). Placement IDs live in AdsManager.swift.
@@ -75,8 +91,8 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: "1.0.4"
-        CURRENT_PROJECT_VERSION: "6"
+        MARKETING_VERSION: "1.0.5"
+        CURRENT_PROJECT_VERSION: "7"
         # Game Center and the iCloud key-value store (progress sync) need the
         # paid Developer Program. ProgressStore.isCloudSyncEnabled must stay
         # true only while this entitlements file is wired up.
@@ -89,6 +105,7 @@ targets:
       - path: WordQuestActivity
       - path: WordQuest/Models/Theme.swift
       - path: WordQuest/Shared/TriviaActivityAttributes.swift
+      - path: WordQuest/Shared/ContinueSnapshot.swift
     info:
       path: WordQuestActivity/Info.plist
       properties:
@@ -101,9 +118,11 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mamatiquest.app.activity
+        # App Group: reads the "continue" snapshot the app writes.
+        CODE_SIGN_ENTITLEMENTS: WordQuestActivity/WordQuestActivity.entitlements
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: "1.0.4"
-        CURRENT_PROJECT_VERSION: "6"
+        MARKETING_VERSION: "1.0.5"
+        CURRENT_PROJECT_VERSION: "7"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: NO

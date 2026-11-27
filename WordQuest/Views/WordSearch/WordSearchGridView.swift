@@ -48,6 +48,10 @@ struct WordSearchGridView: View {
                     }
                     .onEnded { _ in vm.endSelection() }
             )
+            // A light tick for every letter the drag picks up or drops.
+            .onChange(of: vm.currentSelection.count) { old, new in
+                if new > 1 && new != old { Haptics.selection() }
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
         .aspectRatio(1, contentMode: .fit)

@@ -23,8 +23,13 @@ enum Haptics {
         UINotificationFeedbackGenerator().notificationOccurred(.error)
     }
 
+    /// Kept around and re-primed so rapid ticks (dragging across letters)
+    /// fire without the warm-up lag a fresh generator has.
+    private static let selectionGenerator = UISelectionFeedbackGenerator()
+
     static func selection() {
         guard isEnabled else { return }
-        UISelectionFeedbackGenerator().selectionChanged()
+        selectionGenerator.selectionChanged()
+        selectionGenerator.prepare()
     }
 }

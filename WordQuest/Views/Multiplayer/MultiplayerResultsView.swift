@@ -137,13 +137,18 @@ struct MultiplayerResultsView: View {
             if r.winnerId == "" { return "It's a draw!" }
             return "\(vm.partyPlayer(r.winnerId)?.name ?? "Your rival") won the duel"
         }
+        if vm.mode == .race {
+            if r.winnerId == vm.myID { return "You won the race!" }
+            if r.winnerId == "" || r.winnerId == nil { return "It's a tie at the top!" }
+            return "\(vm.partyPlayer(r.winnerId)?.name ?? "A rival") won the race"
+        }
         guard let w = r.winnerTeam, w >= 0 else { return "It's a draw!" }
         return w == vm.myTeam ? "Your team won!" : "\(PartyTeams.names[w]) won"
     }
 
     private var partyHeadlineColor: Color {
         guard let r = vm.party.result else { return .primary }
-        if vm.mode == .duel { return r.winnerId == vm.myID ? .green : .secondary }
+        if vm.mode == .duel || vm.mode == .race { return r.winnerId == vm.myID ? .green : .secondary }
         guard let w = r.winnerTeam, w >= 0 else { return .secondary }
         return Color(hex: PartyTeams.colors[w])
     }

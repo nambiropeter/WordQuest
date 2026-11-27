@@ -367,11 +367,11 @@ final class MultiplayerViewModel: ObservableObject {
         let stats = Dictionary(uniqueKeysWithValues: (msg.stats ?? []).map { ($0.playerId, $0) })
         scores = partyPlayers.map { p in
             PlayerScore(id: p.id, name: p.name, score: party.scores[p.id] ?? 0,
-                        correctCount: stats[p.id].map { mode == .battle ? $0.words : $0.correct } ?? 0)
+                        correctCount: stats[p.id].map { mode.isWordSearch ? $0.words : $0.correct } ?? 0)
         }
         .sorted { $0.score > $1.score }
         phase = .results
-        let iWon = mode == .duel ? msg.winnerId == myID : (msg.winnerTeam ?? -1) == myTeam
+        let iWon = mode == .duel || mode == .race ? msg.winnerId == myID : (msg.winnerTeam ?? -1) == myTeam
         if iWon, partyPlayers.contains(where: { !$0.isBot && $0.id != myID }) {
             GameCenterManager.shared.reportAchievement(GameCenterManager.AchievementID.multiplayerChampion)
         }

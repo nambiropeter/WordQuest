@@ -29,8 +29,9 @@ struct NetworkQuestion: Codable, Hashable {
 /// changing the Android `@SerialName`s and property names to match.
 enum MultiplayerMessage: Codable {
     /// `hello.v` from builds that understand `.party` messages. Older builds
-    /// send no `v` (decoded as nil) and can only play Classic.
-    static let partyVersion = 2
+    /// send no `v` (decoded as nil) and can only play Classic. v3 adds Word
+    /// Race (see `PartyMode.minVersion`).
+    static let partyVersion = 3
 
     case hello(PlayerInfo, version: Int?)
     case lobbyState(players: [PlayerInfo], hostID: String, questionCount: Int)

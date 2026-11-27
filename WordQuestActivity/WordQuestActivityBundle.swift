@@ -5,5 +5,6 @@ import SwiftUI
 struct WordQuestActivityBundle: WidgetBundle {
     var body: some Widget {
         TriviaLiveActivity()
+        ContinueWidget()
     }
 }

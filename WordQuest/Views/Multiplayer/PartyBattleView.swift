@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Word Battle board: the same look as the single-player `WordSearchGridView`
-/// (rounded letters, capsule highlights, capsule word bank), with every
-/// claimed word coloured by the team that found it.
+/// Word Battle / Word Race board: the same look as the single-player
+/// `WordSearchGridView` (rounded letters, capsule highlights, capsule word
+/// bank), with every claimed word coloured by the team (Battle) or the
+/// player (Race) that found it.
 struct PartyBattleView: View {
     @ObservedObject var vm: MultiplayerViewModel
     @State private var selection: [Int] = []
@@ -14,7 +15,7 @@ struct PartyBattleView: View {
         if let battle = vm.party.battle {
             VStack(spacing: 12) {
                 PartyTimerBar(ends: battle.endsAt, total: Double(PartyHost.battleSeconds),
-                              color: Color(hex: PartyTeams.colors[vm.myTeam]))
+                              color: vm.claimColor(vm.myID))
                 Text("\(battle.claims.count) of \(battle.words.count) words found · drag across a word to claim it")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
@@ -38,11 +39,11 @@ struct PartyBattleView: View {
                 ForEach(Array(battle.claims.keys), id: \.self) { word in
                     if let claim = battle.claims[word] {
                         line(claim.cells, cell: cell,
-                             color: Color(hex: PartyTeams.colors[vm.partyPlayer(claim.playerId)?.teamIndex ?? 0]).opacity(0.4))
+                             color: vm.claimColor(claim.playerId).opacity(0.4))
                     }
                 }
                 if selection.count > 1 {
-                    line(selection, cell: cell, color: Color(hex: PartyTeams.colors[vm.myTeam]).opacity(0.5))
+                    line(selection, cell: cell, color: vm.claimColor(vm.myID).opacity(0.5))
                 }
                 ForEach(0..<(size * size), id: \.self) { idx in
                     let r = idx / size, c = idx % size
@@ -64,6 +65,9 @@ struct PartyBattleView: View {
                     }
                     .onEnded { _ in submit(battle) }
             )
+            .onChange(of: selection.count) { old, new in
+                if new > 1 && new != old { Haptics.selection() }
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
         .aspectRatio(1, contentMode: .fit)
@@ -128,7 +132,7 @@ struct PartyBattleView: View {
                         .foregroundStyle(claimer != nil ? .secondary : .primary)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(claimer.map { Color(hex: PartyTeams.colors[$0.teamIndex]).opacity(0.2) } ?? Color(.secondarySystemBackground))
+                        .background(claimer.map { vm.claimColor($0.id).opacity(0.2) } ?? Color(.secondarySystemBackground))
                         .clipShape(Capsule())
                 }
             }

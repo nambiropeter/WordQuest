@@ -134,6 +134,29 @@ final class WordSearchViewModel: ObservableObject {
         return 1
     }
 
+    #if DEBUG
+    /// Ad/demo capture only (`-demoAutoplay YES`): plays the level through the
+    /// real selection code, dragging across each word letter by letter.
+    func demoAutoplay() async {
+        try? await Task.sleep(for: .seconds(1.4))
+        useHint()
+        try? await Task.sleep(for: .seconds(0.5))
+        useHint()
+        try? await Task.sleep(for: .seconds(0.7))
+        for index in puzzle.placedWords.indices where !puzzle.placedWords[index].isFound {
+            let path = puzzle.placedWords[index].path
+            beginSelection(at: path[0])
+            for position in path.dropFirst() {
+                try? await Task.sleep(for: .seconds(0.075))
+                updateSelection(to: position)
+            }
+            try? await Task.sleep(for: .seconds(0.18))
+            endSelection()
+            try? await Task.sleep(for: .seconds(0.55))
+        }
+    }
+    #endif
+
     static func straightLine(from start: GridPosition, to end: GridPosition) -> [GridPosition]? {
         let dr = end.row - start.row
         let dc = end.col - start.col

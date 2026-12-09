@@ -50,6 +50,11 @@ struct WordSearchView: View {
             }
         }
         .onAppear { vm.startTimer() }
+        #if DEBUG
+        .task {
+            if UserDefaults.standard.bool(forKey: "demoAutoplay") { await vm.demoAutoplay() }
+        }
+        #endif
         .onDisappear { vm.stopTimer() }
     }
 

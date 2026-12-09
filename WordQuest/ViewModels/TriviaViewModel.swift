@@ -123,6 +123,23 @@ final class TriviaViewModel: ObservableObject {
         syncLiveActivity(isAnswered: true, lastAnswerCorrect: answerState == .correct)
     }
 
+    #if DEBUG
+    /// Ad/demo capture only (`-demoAutoplay YES`): answers each question
+    /// correctly after a short "thinking" pause, using 50/50 once.
+    func demoAutoplay() async {
+        while !isComplete {
+            try? await Task.sleep(for: .seconds(currentIndex == 0 ? 1.6 : 1.3))
+            if currentIndex == 1 {
+                useFiftyFifty()
+                try? await Task.sleep(for: .seconds(0.9))
+            }
+            selectAnswer(currentQuestion.correctIndex)
+            try? await Task.sleep(for: .seconds(1.4))
+            advance()
+        }
+    }
+    #endif
+
     func useFiftyFifty() {
         guard !fiftyFiftyUsed, answerState == .unanswered else { return }
         fiftyFiftyUsed = true

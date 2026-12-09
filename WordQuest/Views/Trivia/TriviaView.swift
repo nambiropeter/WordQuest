@@ -56,6 +56,11 @@ struct TriviaView: View {
             }
         }
         .onAppear { vm.startQuestionTimer() }
+        #if DEBUG
+        .task {
+            if UserDefaults.standard.bool(forKey: "demoAutoplay") { await vm.demoAutoplay() }
+        }
+        #endif
         .onDisappear {
             vm.stopTimer()
             if !vm.isComplete { vm.cancelLiveActivity() }

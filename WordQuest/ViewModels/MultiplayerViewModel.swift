@@ -14,6 +14,9 @@ final class MultiplayerViewModel: ObservableObject {
     @Published private(set) var players: [PlayerInfo] = []
     @Published private(set) var discoveredHosts: [MultiplayerService.DiscoveredHost] = []
     @Published var connectingToHost: MultiplayerService.DiscoveredHost?
+    /// Guest only: why the session ended under us (host left, game already
+    /// running). The lobby view shows it and leaves.
+    @Published var sessionEndedMessage: String?
 
     /// Theme ids picked in the room; empty = Mixed (all themes). More than one
     /// = a multi-theme game.
@@ -48,6 +51,9 @@ final class MultiplayerViewModel: ObservableObject {
     private var cumulativeScores: [String: PlayerScore] = [:]
     private var peerIDMap: [MultiplayerService.Peer: String] = [:]
     private var isResolvingQuestion = false
+    /// Bumped by leaveGame() so a pending "next question" step from the game
+    /// that was just left can't run afterwards (it used to reopen Results).
+    private var gameGeneration = 0
 
     init() {
         if let stored = UserDefaults.standard.string(forKey: "wq.player.id") {
@@ -141,9 +147,10 @@ final class MultiplayerViewModel: ObservableObject {
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self else { return }
-                if self.timeRemaining > 0 {
-                    self.timeRemaining -= 1
-                } else {
+                if self.timeRemaining > 0 { self.timeRemaining -= 1 }
+                // Resolve on the tick that reaches 0; waiting one more tick made
+                // every question last 16 s.
+                if self.timeRemaining <= 0 {
                     self.timer?.invalidate()
                     if self.role == .host { self.finishQuestion() }
                 }
@@ -177,8 +184,9 @@ final class MultiplayerViewModel: ObservableObject {
         revealedCorrectIndex = correctIndex
         service?.send(.questionResult(index: currentIndex, correctIndex: correctIndex, scores: scoresArray))
 
+        let generation = gameGeneration
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
-            guard let self else { return }
+            guard let self, self.gameGeneration == generation, self.role == .host else { return }
             let next = self.currentIndex + 1
             if next >= self.fullQuestions.count {
                 self.service?.send(.gameOver(scores: scoresArray))
@@ -191,7 +199,10 @@ final class MultiplayerViewModel: ObservableObject {
     }
 
     private func hostReceivedAnswer(playerID: String, questionIndex: Int, answerIndex: Int) {
-        guard role == .host, questionIndex == currentIndex else { return }
+        guard role == .host, questionIndex == currentIndex, currentIndex < fullQuestions.count,
+              players.contains(where: { $0.id == playerID }),
+              answersThisQuestion[playerID] == nil, // first answer counts; no changing it
+              fullQuestions[currentIndex].options.indices.contains(answerIndex) else { return }
         // Elapsed time is derived from the host's own receipt clock rather than
         // trusting the peer-reported value, since a modified client could
         // otherwise always claim elapsedMs = 0 for the maximum speed bonus.
@@ -242,15 +253,31 @@ final class MultiplayerViewModel: ObservableObject {
 
     private func handlePeerConnected(_ peer: MultiplayerService.Peer) {
         service?.send(.hello(PlayerInfo(id: myID, name: playerName), version: MultiplayerMessage.partyVersion), to: [peer])
-        if role == .host {
+        // Not mid-game: a lobbyState would pull a late joiner into the room
+        // before their hello is turned away.
+        if role == .host, phase != .playing {
             broadcastLobby()
         }
     }
 
     private func handlePeerDisconnected(_ peer: MultiplayerService.Peer) {
+        if role == .client {
+            // A guest's only connection is the host's.
+            connectingToHost = nil
+            if sessionEndedMessage == nil, phase == .lobby || phase == .playing {
+                sessionEndedMessage = "The host left the game."
+            } else if sessionEndedMessage == nil, phase == .browsing, peerIDMap[peer] != nil {
+                sessionEndedMessage = "Lost the connection to the host."
+            }
+            peerIDMap[peer] = nil
+            return
+        }
         guard let id = peerIDMap[peer] else { return }
-        players.removeAll { $0.id == id }
         peerIDMap[peer] = nil
+        // The same player may already be back on a new connection (rejoined
+        // before the old socket timed out); keep them in that case.
+        guard !peerIDMap.values.contains(id) else { return }
+        players.removeAll { $0.id == id }
         if role == .host {
             partyHost?.remove(id)
             broadcastLobby()
@@ -264,6 +291,15 @@ final class MultiplayerViewModel: ObservableObject {
     private func handleMessage(_ message: MultiplayerMessage, from peer: MultiplayerService.Peer) {
         switch message {
         case .hello(let info, let version):
+            if role == .host, phase == .playing, !players.contains(where: { $0.id == info.id }) {
+                // Mid-game joiners never get the questions and stall every
+                // round; turn them away (playerLeft with their own id tells
+                // them why) and let them in from the room or results screen.
+                service?.send(.playerLeft(playerID: info.id), to: [peer])
+                let s = service
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { s?.disconnect(peer) }
+                return
+            }
             peerIDMap[peer] = info.id
             versions[info.id] = version ?? 1
             if role == .host, !players.contains(where: { $0.id == info.id }) {
@@ -299,8 +335,11 @@ final class MultiplayerViewModel: ObservableObject {
             questionStartedAt = Date()
             timeRemaining = timePerQuestion
             startLocalTimer()
-        case .answer(let playerID, let qIndex, let answerIndex, _):
-            hostReceivedAnswer(playerID: playerID, questionIndex: qIndex, answerIndex: answerIndex)
+        case .answer(_, let qIndex, let answerIndex, _):
+            // Score the player this connection said hello as, not the id in the
+            // message, so a guest can't answer for someone else.
+            guard let id = peerIDMap[peer] else { return }
+            hostReceivedAnswer(playerID: id, questionIndex: qIndex, answerIndex: answerIndex)
         case .questionResult(let index, let correctIndex, let newScores):
             guard index == currentIndex else { return }
             revealedCorrectIndex = correctIndex
@@ -310,6 +349,10 @@ final class MultiplayerViewModel: ObservableObject {
             phase = .results
             checkChampionAchievement(finalScores)
         case .playerLeft(let id):
+            if role == .client, id == myID, phase == .browsing || phase == .lobby {
+                sessionEndedMessage = "That game has already started. Try again when it's back in the room."
+                return
+            }
             players.removeAll { $0.id == id }
         case .party(let msg):
             if role == .host {
@@ -425,6 +468,10 @@ final class MultiplayerViewModel: ObservableObject {
         answersThisQuestion = [:]
         cumulativeScores = [:]
         isResolvingQuestion = false
+        gameGeneration += 1
+        fullQuestions = []
+        currentIndex = 0
+        connectingToHost = nil
     }
 
     deinit {

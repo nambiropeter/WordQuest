@@ -2,12 +2,15 @@ import SwiftUI
 
 struct MultiplayerLobbyView: View {
     let initialTheme: GameTheme?
+    /// Opened via a theme's With Others > Word Search: hosting starts in Word Race.
+    let wordSearch: Bool
     @StateObject private var vm = MultiplayerViewModel()
     @EnvironmentObject private var router: Router
     @State private var appliedInitialTheme = false
 
-    init(initialTheme: GameTheme? = nil) {
+    init(initialTheme: GameTheme? = nil, wordSearch: Bool = false) {
         self.initialTheme = initialTheme
+        self.wordSearch = wordSearch
     }
 
     var body: some View {
@@ -38,6 +41,17 @@ struct MultiplayerLobbyView: View {
                     Button("Leave", role: .destructive, action: leaveAndPop)
                 }
             }
+        }
+        .alert("Game ended", isPresented: Binding(
+            get: { vm.sessionEndedMessage != nil },
+            set: { if !$0 { vm.sessionEndedMessage = nil } }
+        )) {
+            Button("OK") {
+                vm.sessionEndedMessage = nil
+                leaveAndPop()
+            }
+        } message: {
+            Text(vm.sessionEndedMessage ?? "")
         }
         .onDisappear {
             if vm.phase != .roleSelect {
@@ -91,7 +105,7 @@ struct MultiplayerLobbyView: View {
                     Image(systemName: "antenna.radiowaves.left.and.right")
                         .font(.system(size: 46))
                         .foregroundStyle(LinearGradient(colors: [Color(hex: "#118AB2"), Color(hex: "#073B4C")], startPoint: .top, endPoint: .bottom))
-                    Text("Play trivia with friends nearby")
+                    Text("Play with friends nearby")
                         .font(.system(.title3, design: .rounded, weight: .bold))
                         .multilineTextAlignment(.center)
                     Text("No internet needed — everyone joins the same Wi-Fi network (or one phone's hotspot). Works between iPhone and Android. Up to \(MultiplayerViewModel.maxPlayers) players per game.")
@@ -117,6 +131,7 @@ struct MultiplayerLobbyView: View {
                 VStack(spacing: 14) {
                     Button {
                         vm.startHosting()
+                        if wordSearch { vm.setMode(.race) }
                     } label: {
                         Label("Host a Game", systemImage: "personalhotspot")
                             .font(.system(.headline, design: .rounded, weight: .bold))

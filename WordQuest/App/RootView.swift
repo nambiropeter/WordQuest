@@ -24,8 +24,8 @@ struct RootView: View {
                             .onAppear { ContinueTracker.played(mode: .trivia, theme: theme) }
                     case .settings:
                         SettingsView()
-                    case .multiplayer(let theme):
-                        MultiplayerLobbyView(initialTheme: theme)
+                    case .multiplayer(let theme, let wordSearch):
+                        MultiplayerLobbyView(initialTheme: theme, wordSearch: wordSearch)
                     }
                 }
         }

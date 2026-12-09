@@ -91,8 +91,8 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: "1.0.5"
-        CURRENT_PROJECT_VERSION: "7"
+        MARKETING_VERSION: "1.0.6"
+        CURRENT_PROJECT_VERSION: "8"
         # Game Center and the iCloud key-value store (progress sync) need the
         # paid Developer Program. ProgressStore.isCloudSyncEnabled must stay
         # true only while this entitlements file is wired up.
@@ -121,8 +121,8 @@ targets:
         # App Group: reads the "continue" snapshot the app writes.
         CODE_SIGN_ENTITLEMENTS: WordQuestActivity/WordQuestActivity.entitlements
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: "1.0.5"
-        CURRENT_PROJECT_VERSION: "7"
+        MARKETING_VERSION: "1.0.6"
+        CURRENT_PROJECT_VERSION: "8"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: NO

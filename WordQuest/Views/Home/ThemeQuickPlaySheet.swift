@@ -2,7 +2,8 @@ import SwiftUI
 
 enum QuickPlayChoice {
     case solo(GameMode)
-    case multiplayerTrivia
+    /// `wordSearch` = Word Search picked, so the room starts in Word Race.
+    case multiplayer(wordSearch: Bool)
 }
 
 struct ThemeQuickPlaySheet: View {
@@ -79,7 +80,7 @@ struct ThemeQuickPlaySheet: View {
             choiceButton(
                 icon: "person.2.fill",
                 title: "With Others",
-                subtitle: "Live trivia with nearby friends",
+                subtitle: "Play live with nearby friends",
                 gradient: LinearGradient(colors: [Color(hex: "#118AB2"), Color(hex: "#073B4C")], startPoint: .leading, endPoint: .trailing)
             ) {
                 wantsMultiplayer = true
@@ -93,11 +94,10 @@ struct ThemeQuickPlaySheet: View {
             choiceButton(
                 icon: "square.grid.3x3.fill",
                 title: "Word Search",
-                subtitle: wantsMultiplayer ? "Multiplayer coming soon" : "Find hidden words in the grid",
-                gradient: LinearGradient(colors: [Color(hex: "#2A9D8F"), Color(hex: "#264653")], startPoint: .leading, endPoint: .trailing),
-                disabled: wantsMultiplayer
+                subtitle: wantsMultiplayer ? "Race nearby players on one grid" : "Find hidden words in the grid",
+                gradient: LinearGradient(colors: [Color(hex: "#2A9D8F"), Color(hex: "#264653")], startPoint: .leading, endPoint: .trailing)
             ) {
-                onConfirm(.solo(.wordSearch))
+                onConfirm(wantsMultiplayer ? .multiplayer(wordSearch: true) : .solo(.wordSearch))
             }
 
             choiceButton(
@@ -106,7 +106,7 @@ struct ThemeQuickPlaySheet: View {
                 subtitle: wantsMultiplayer ? "Host or join nearby players" : "Test your knowledge, beat the clock",
                 gradient: LinearGradient(colors: [Color(hex: "#EF476F"), Color(hex: "#7209B7")], startPoint: .leading, endPoint: .trailing)
             ) {
-                onConfirm(wantsMultiplayer ? .multiplayerTrivia : .solo(.trivia))
+                onConfirm(wantsMultiplayer ? .multiplayer(wordSearch: false) : .solo(.trivia))
             }
         }
     }

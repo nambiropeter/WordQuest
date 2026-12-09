@@ -45,7 +45,10 @@ final class MultiplayerService: ObservableObject {
     var onHostLost: ((DiscoveredHost) -> Void)?
 
     init(displayName: String) {
-        let sanitized = String(displayName.prefix(63))
+        // Bonjour names are limited to 63 UTF-8 *bytes*; an emoji-heavy name
+        // cut at 63 characters made hosting fail silently.
+        var sanitized = displayName
+        while sanitized.utf8.count > 63 { sanitized.removeLast() }
         self.displayName = sanitized.isEmpty ? "Player" : sanitized
     }
 
@@ -155,6 +158,11 @@ final class MultiplayerService: ObservableObject {
         }
     }
 
+    /// Closes one peer's connection (e.g. turning away a mid-game joiner).
+    func disconnect(_ peer: Peer) {
+        connections[peer.id]?.cancel()
+    }
+
     func disconnect() {
         stopHosting()
         stopBrowsing()
@@ -227,16 +235,18 @@ final class MultiplayerService: ObservableObject {
         }
         // A handler may have disconnected this peer mid-loop; don't resurrect its buffer.
         if connections[id] != nil { buffers[id] = buffer }
+        // No message is anywhere near this big; a peer streaming bytes with
+        // no newline would otherwise grow the buffer forever.
+        if buffer.count > 256 * 1024 { connections[id]?.cancel() }
     }
 
     private func drop(_ id: String) {
         guard connections.removeValue(forKey: id) != nil else { return }
         buffers[id] = nil
         let peer = Peer(id: id)
-        let wasConnected = connectedPeers.contains(peer)
         connectedPeers.removeAll { $0 == peer }
-        if wasConnected {
-            onPeerDisconnected?(peer)
-        }
+        // Also for a connection that never got ready, so a guest's
+        // "connecting…" spinner stops when joining fails.
+        onPeerDisconnected?(peer)
     }
 }

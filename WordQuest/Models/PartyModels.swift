@@ -211,6 +211,20 @@ enum PartyGrid {
         return (rows, placed.sorted())
     }
 
+    /// True when `cells` run in one straight line (row, column or diagonal),
+    /// each step to the next neighbouring cell, all inside the grid. The host
+    /// checks this so a claim can't pick letters from anywhere.
+    static func isStraightLine(_ cells: [Int]) -> Bool {
+        guard cells.count >= 2, cells.allSatisfy({ (0..<(size * size)).contains($0) }) else { return false }
+        let dr = cells[1] / size - cells[0] / size, dc = cells[1] % size - cells[0] % size
+        guard abs(dr) <= 1, abs(dc) <= 1, dr != 0 || dc != 0 else { return false }
+        for i in 1..<cells.count {
+            let r0 = cells[i - 1] / size, c0 = cells[i - 1] % size
+            guard cells[i] / size == r0 + dr, cells[i] % size == c0 + dc else { return false }
+        }
+        return true
+    }
+
     static func spell(_ cells: [Int], rows: [String]) -> String {
         let chars = rows.map(Array.init)
         return String(cells.compactMap { idx -> Character? in

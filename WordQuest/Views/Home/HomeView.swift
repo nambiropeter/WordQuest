@@ -65,8 +65,8 @@ struct HomeView: View {
                 switch choice {
                 case .solo(let mode):
                     router.push(.levelMap(mode, theme))
-                case .multiplayerTrivia:
-                    router.push(.multiplayer(theme))
+                case .multiplayer(let wordSearch):
+                    router.push(.multiplayer(theme, wordSearch: wordSearch))
                 }
             }
             .presentationDetents([.medium])

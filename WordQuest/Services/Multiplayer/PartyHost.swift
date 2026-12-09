@@ -576,7 +576,8 @@ final class PartyHost {
 
     private func claim(_ playerId: String, word: String, cells: [Int]) {
         let upper = word.uppercased()
-        guard gridWords.contains(upper), claims[upper] == nil, player(playerId) != nil else { return }
+        guard gridWords.contains(upper), claims[upper] == nil, player(playerId) != nil,
+              PartyGrid.isStraightLine(cells) else { return }
         let spelled = PartyGrid.spell(cells, rows: gridRows)
         guard spelled == upper || String(spelled.reversed()) == upper else { return }
         claims[upper] = playerId

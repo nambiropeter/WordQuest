@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Get WordQuest: Word Search Trivia (free)</title>
+<meta name="description" content="Word search + trivia party game. Free on the App Store and Google Play.">
+<meta name="theme-color" content="#7209B7">
+<meta property="og:type" content="website">
+<meta property="og:title" content="WordQuest: Word Search Trivia">
+<meta property="og:description" content="Word search + trivia party game. Free on the App Store and Google Play.">
+<meta property="og:url" content="https://nambiropeter.github.io/WordQuest/get/">
+<meta property="og:image" content="https://nambiropeter.github.io/WordQuest/get/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6823018169">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { --a:#7209B7; --b:#EF476F; --ink:#1d1029; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    min-height:100vh; min-height:100dvh;
+    background:linear-gradient(150deg,var(--a) 0%,#a52298 55%,var(--b) 100%) fixed;
+    color:#fff; font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+    padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  main { width:100%; max-width:420px; text-align:center; }
+  .icon { width:112px; height:112px; border-radius:26px; display:block; margin:0 auto 18px;
+    box-shadow:0 12px 32px rgba(40,0,60,.35), 0 0 0 1px rgba(255,255,255,.25); }
+  h1 { font-size:34px; line-height:1.1; margin:0 0 6px; letter-spacing:-.5px; }
+  .tag { margin:0 0 22px; opacity:.92; font-size:18px; }
+  ul { list-style:none; padding:0; margin:0 auto 26px; text-align:left; max-width:340px; }
+  li { display:flex; gap:12px; align-items:center; padding:7px 0; font-size:16px; }
+  li svg { flex:none; width:30px; height:30px; }
+  .card { background:rgba(255,255,255,.96); color:var(--ink); border-radius:22px; padding:20px 18px 16px;
+    box-shadow:0 18px 40px rgba(40,0,60,.30); }
+  .card h2 { font-size:17px; margin:0 0 14px; }
+  .stores { display:flex; flex-direction:column; gap:12px; align-items:center; }
+  .store { position:relative; display:block; width:230px; border-radius:12px; transition:transform .12s;
+    -webkit-tap-highlight-color:transparent; }
+  .store:active { transform:scale(.96); }
+  .store img { display:block; width:100%; height:69px; object-fit:contain; }
+  .store.pick { outline:3px solid #FFD166; outline-offset:4px; }
+  .pick-note { display:none; font-size:13px; font-weight:600; color:#7209B7; margin:2px 0 0; }
+  .store.pick + .pick-note { display:block; }
+  .free { font-size:13px; color:#6b5a78; margin:14px 0 0; }
+  footer { margin-top:20px; font-size:13px; opacity:.85; }
+  footer a { color:#fff; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon.png" width="112" height="112" alt="WordQuest app icon">
+  <h1>WordQuest</h1>
+  <p class="tag">Word search + trivia party game</p>
+
+  <ul>
+    <li><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#FFD166"/><g fill="#7209B7"><rect x="7" y="7" width="6" height="6" rx="1.5"/><rect x="17" y="7" width="6" height="6" rx="1.5" opacity=".45"/><rect x="7" y="17" width="6" height="6" rx="1.5" opacity=".45"/><rect x="17" y="17" width="6" height="6" rx="1.5"/></g></svg>
+      <span>8 themes with 1,000 word search levels each</span></li>
+    <li><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#06D6A0"/><path d="M11.5 11.2a3.6 3.6 0 1 1 5 3.3c-1 .5-1.5 1.2-1.5 2.3v.7" fill="none" stroke="#073B4C" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="21.6" r="1.7" fill="#073B4C"/></svg>
+      <span>Trivia rounds across science, history and more</span></li>
+    <li><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#118AB2"/><g fill="#fff"><circle cx="10.5" cy="11.5" r="3"/><circle cx="19.5" cy="11.5" r="3"/><path d="M5 22.5c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5zM14 22.5c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5z"/></g></svg>
+      <span>Party modes with friends: Duel, Tug of War, Word Battle, Word Race</span></li>
+  </ul>
+
+  <section class="card">
+    <h2>Choose your store</h2>
+    <div class="stores" id="stores">
+      <a class="store" id="ios" data-store="App Store" href="https://apps.apple.com/app/id6823018169" target="_top" rel="noopener">
+        <img src="app-store.svg" alt="Download on the App Store">
+      </a>
+      <p class="pick-note">For your iPhone</p>
+      <a class="store" id="android" data-store="Google Play" href="https://play.google.com/store/apps/details?id=com.mamatiquest.app" target="_top" rel="noopener">
+        <img src="google-play.png" alt="Get it on Google Play">
+      </a>
+      <p class="pick-note">For your Android phone</p>
+    </div>
+    <p class="free">Free to download. Works on iPhone, iPad and Android.</p>
+  </section>
+
+  <footer><a href="../support.html">Support</a> &middot; <a href="../privacy.html">Privacy</a></footer>
+</main>
+
+<script>
+/* TikTok Pixel: paste the Pixel ID from TikTok Ads Manager > Tools > Events to
+   count store taps as conversions. Left empty, the page loads no tracking at all. */
+var TIKTOK_PIXEL_ID = "";
+
+(function () {
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(ua);
+
+  // Put the visitor's own store first and highlight it. Both stay available.
+  var stores = document.getElementById("stores");
+  var ios = document.getElementById("ios"), android = document.getElementById("android");
+  if (isIOS) ios.classList.add("pick");
+  if (isAndroid) {
+    android.classList.add("pick");
+    var note = android.nextElementSibling;
+    stores.insertBefore(android, ios);
+    stores.insertBefore(note, ios);
+  }
+
+  // Pass campaign info to Google Play's install referrer (shows in Play Console acquisition reports).
+  var q = new URLSearchParams(location.search);
+  var ref = "utm_source=" + encodeURIComponent(q.get("utm_source") || "tiktok") +
+            "&utm_medium=" + encodeURIComponent(q.get("utm_medium") || "social") +
+            (q.get("utm_campaign") ? "&utm_campaign=" + encodeURIComponent(q.get("utm_campaign")) : "");
+  android.href += "&referrer=" + encodeURIComponent(ref);
+
+  // Optional TikTok Pixel (official base code).
+  var pixel = /^[A-Z0-9]{10,}$/.test(TIKTOK_PIXEL_ID);
+  if (pixel) {
+    !function (w, d, t) {
+      w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || [];
+      ttq.methods = ["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
+      ttq.setAndDefer = function (t, e) { t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))) } };
+      for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]);
+      ttq.instance = function (t) { for (var e = ttq._i[t] || [], n = 0; n < ttq.methods.length; n++) ttq.setAndDefer(e, ttq.methods[n]); return e };
+      ttq.load = function (e, n) { var r = "https://analytics.tiktok.com/i18n/pixel/events.js", o = n && n.partner;
+        ttq._i = ttq._i || {}, ttq._i[e] = [], ttq._i[e]._u = r, ttq._t = ttq._t || {}, ttq._t[e] = +new Date, ttq._o = ttq._o || {}, ttq._o[e] = n || {};
+        n = d.createElement("script"); n.type = "text/javascript", n.async = !0, n.src = r + "?sdkid=" + e + "&lib=" + t;
+        e = d.getElementsByTagName("script")[0]; e.parentNode.insertBefore(n, e) };
+      ttq.load(TIKTOK_PIXEL_ID); ttq.page();
+    }(window, document, "ttq");
+  }
+
+  // A tap on a store: record it (if the pixel is on), then open the store.
+  [ios, android].forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (!pixel) return; // plain link, opens straight away
+      e.preventDefault();
+      var go = function () { window.top.location.href = a.href; };
+      try { window.ttq.track("Download", { content_name: a.dataset.store, content_type: "product", content_id: a.id }); } catch (_) {}
+      setTimeout(go, 300);
+    });
+  });
+})();
+</script>
+</body>
+</html>

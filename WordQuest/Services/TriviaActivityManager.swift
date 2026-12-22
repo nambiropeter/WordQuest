@@ -11,14 +11,42 @@ final class TriviaActivityManager {
 
     private var activity: Activity<TriviaActivityAttributes>?
 
-    var hasActiveActivity: Bool { activity != nil }
+    /// The round that started `activity`. When one round replaces another, the old
+    /// screen disappears after the new one starts; this stops it ending the new one.
+    private var owner: ObjectIdentifier?
+
+    func hasActivity(ownedBy round: AnyObject) -> Bool {
+        activity != nil && owner == ObjectIdentifier(round)
+    }
+
+    /// Ends activities from an earlier launch: if the app was killed mid-round
+    /// nothing else ever takes them off the Dynamic Island.
+    func endLeftovers() {
+        for old in Activity<TriviaActivityAttributes>.activities where old.id != activity?.id {
+            Task { await old.end(nil, dismissalPolicy: .immediate) }
+        }
+    }
+
+    /// Force-quit: the app has a moment to run, so wait briefly for the end to go through.
+    nonisolated func endAllBeforeExit() {
+        let done = DispatchSemaphore(value: 0)
+        Task.detached {
+            for old in Activity<TriviaActivityAttributes>.activities {
+                await old.end(nil, dismissalPolicy: .immediate)
+            }
+            done.signal()
+        }
+        _ = done.wait(timeout: .now() + 1)
+    }
 
     private var isAvailable: Bool {
         ActivityAuthorizationInfo().areActivitiesEnabled
     }
 
-    func start(theme: GameTheme, level: Int, totalQuestions: Int, timePerQuestion: Int, questionDeadline: Date) {
-        guard isAvailable, activity == nil else { return }
+    func start(owner round: AnyObject, theme: GameTheme, level: Int, totalQuestions: Int, timePerQuestion: Int, questionDeadline: Date) {
+        guard isAvailable else { return }
+        endActivity()
+        owner = ObjectIdentifier(round)
         let attributes = TriviaActivityAttributes(
             themeName: theme.name,
             themeIcon: theme.icon,
@@ -78,7 +106,12 @@ final class TriviaActivityManager {
         self.activity = nil
     }
 
-    func cancel() {
+    func cancel(ownedBy round: AnyObject) {
+        guard owner == ObjectIdentifier(round) else { return }
+        endActivity()
+    }
+
+    private func endActivity() {
         guard let activity else { return }
         Task { await activity.end(nil, dismissalPolicy: .immediate) }
         self.activity = nil

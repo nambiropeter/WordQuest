@@ -122,9 +122,7 @@ struct MultiplayerLobbyView: View {
                         .foregroundStyle(.secondary)
                     TextField("Player name", text: $vm.playerName)
                         .textFieldStyle(.roundedBorder)
-                        .onChange(of: vm.playerName) { _, newValue in
-                            vm.updatePlayerName(newValue)
-                        }
+                        .onChange(of: vm.playerName) { vm.savePlayerName() }
                 }
                 .padding(.horizontal)
 

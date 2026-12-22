@@ -203,7 +203,9 @@ final class ProgressStore: ObservableObject {
             persist(triviaResults, key: triviaKey)
         }
 
-        let earnedCoins = stars * 10 + (existing == nil ? 20 : 0)
+        // Only stars not already earned on this level pay, so replays can't farm coins.
+        let newStars = max(0, stars - (existing?.stars ?? 0))
+        let earnedCoins = newStars * 10 + (existing == nil ? 20 : 0)
         totalCoins += earnedCoins
         defaults.set(totalCoins, forKey: coinsKey)
         cloud?.set(Int64(totalCoins), forKey: coinsKey)

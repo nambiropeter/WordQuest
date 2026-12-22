@@ -3,6 +3,7 @@ import SwiftUI
 struct WordSearchView: View {
     @StateObject private var vm: WordSearchViewModel
     @EnvironmentObject private var router: Router
+    @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var ads = AdsManager.shared
     private let level: Int
     private let theme: GameTheme
@@ -56,6 +57,10 @@ struct WordSearchView: View {
         }
         #endif
         .onDisappear { vm.stopTimer() }
+        // The clock only counts time spent looking at the grid.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { vm.startTimer() } else if phase == .background { vm.stopTimer() }
+        }
     }
 
     private var topBar: some View {

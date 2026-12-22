@@ -24,4 +24,11 @@ final class Router: ObservableObject {
     func popToRoot() {
         path.removeLast(path.count)
     }
+
+    /// For links opened while a game is on screen: the new game lands at the same
+    /// stack position, so it needs a new session or it keeps the old level's grid.
+    func resetForLink() {
+        popToRoot()
+        session = UUID()
+    }
 }

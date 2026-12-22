@@ -37,9 +37,13 @@ struct RootView: View {
             deepLinks.pending = nil
             open(url)
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willTerminateNotification)) { _ in
+            TriviaActivityManager.shared.endAllBeforeExit()
+        }
         .onChange(of: progress.levelsCompleted) { ContinueTracker.refresh() }
         .onChange(of: progress.totalStars) { ContinueTracker.refresh() }
         .task {
+            TriviaActivityManager.shared.endLeftovers()
             ContinueTracker.refresh()
             #if DEBUG
             // Test hook: `-openURL wordquest://...` follows a link as if a widget,
@@ -62,7 +66,7 @@ struct RootView: View {
 
     private func open(_ url: URL) {
         guard let link = DeepLink(url: url) else { return }
-        router.popToRoot()
+        router.resetForLink()
         switch link {
         case .continueLast:
             if let s = ContinueSnapshot.load(), let mode = GameMode(rawValue: s.mode) {

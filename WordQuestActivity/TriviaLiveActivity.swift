@@ -103,7 +103,7 @@ private struct CountdownBadge: View {
                 .foregroundStyle(state.lastAnswerCorrect == true ? .green : .red)
         } else {
             Label {
-                Text(timerInterval: Date.now...state.questionDeadline, countsDown: true)
+                Text(timerInterval: state.countdown, countsDown: true)
                     .monospacedDigit()
             } icon: {
                 Image(systemName: "timer")
@@ -123,7 +123,7 @@ private struct CompactCountdown: View {
             Image(systemName: state.lastAnswerCorrect == true ? "checkmark.circle.fill" : "xmark.circle.fill")
                 .foregroundStyle(state.lastAnswerCorrect == true ? .green : .red)
         } else {
-            Text(timerInterval: Date.now...state.questionDeadline, countsDown: true)
+            Text(timerInterval: state.countdown, countsDown: true)
                 .font(.caption2.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(themeColor)
@@ -179,5 +179,13 @@ private struct LockScreenTriviaView: View {
             }
         }
         .padding(16)
+    }
+}
+
+private extension TriviaActivityAttributes.ContentState {
+    /// A range must not run backwards: building one after the deadline has passed
+    /// crashes the widget, so an expired question counts down from zero instead.
+    var countdown: ClosedRange<Date> {
+        min(Date.now, questionDeadline)...questionDeadline
     }
 }

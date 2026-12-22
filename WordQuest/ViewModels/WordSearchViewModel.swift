@@ -36,6 +36,7 @@ final class WordSearchViewModel: ObservableObject {
 
     func startTimer() {
         stopTimer()
+        guard !isComplete else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.elapsedSeconds += 1
@@ -67,11 +68,15 @@ final class WordSearchViewModel: ObservableObject {
         checkSelection(currentSelection)
     }
 
+    /// Matches by spelling, not by where the word was placed: the filler letters
+    /// can spell a listed word a second time, and that copy is just as right.
     private func checkSelection(_ selection: [GridPosition]) {
+        let spelled = String(selection.map { puzzle.letters[$0.row][$0.col] })
+        let backwards = String(spelled.reversed())
         for (index, placed) in puzzle.placedWords.enumerated() where !placed.isFound {
-            if placed.path == selection || placed.path == selection.reversed() {
+            if placed.word == spelled || placed.word == backwards {
                 puzzle.placedWords[index].isFound = true
-                foundPaths.append(placed.path)
+                foundPaths.append(selection)
                 if index == hintedWordIndex {
                     hintedWordIndex = nil
                     hintedPath = []

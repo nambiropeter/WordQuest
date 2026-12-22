@@ -45,11 +45,13 @@ final class TriviaViewModel: ObservableObject {
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self else { return }
-                if self.timeRemaining > 0 {
-                    self.timeRemaining -= 1
-                    if self.timeRemaining <= 3 { SoundManager.tick() }
-                } else {
+                if self.timeRemaining > 0 { self.timeRemaining -= 1 }
+                // Expire on the tick that reaches 0; waiting one more tick gave
+                // every question an extra second.
+                if self.timeRemaining <= 0 {
                     self.timeExpired()
+                } else if self.timeRemaining <= 3 {
+                    SoundManager.tick()
                 }
             }
         }
@@ -71,7 +73,7 @@ final class TriviaViewModel: ObservableObject {
     }
 
     private func syncLiveActivity(isAnswered: Bool, lastAnswerCorrect: Bool?) {
-        if TriviaActivityManager.shared.hasActiveActivity {
+        if TriviaActivityManager.shared.hasActivity(ownedBy: self) {
             TriviaActivityManager.shared.update(
                 questionIndex: currentIndex,
                 totalQuestions: totalQuestions,
@@ -84,6 +86,7 @@ final class TriviaViewModel: ObservableObject {
             )
         } else {
             TriviaActivityManager.shared.start(
+                owner: self,
                 theme: theme,
                 level: level,
                 totalQuestions: totalQuestions,
@@ -95,7 +98,7 @@ final class TriviaViewModel: ObservableObject {
 
     /// Called if the player backs out of a round before finishing it.
     func cancelLiveActivity() {
-        TriviaActivityManager.shared.cancel()
+        TriviaActivityManager.shared.cancel(ownedBy: self)
     }
 
     func selectAnswer(_ index: Int) {
@@ -161,10 +164,13 @@ final class TriviaViewModel: ObservableObject {
     }
 
     private func finish() {
+        guard !isComplete else { return }
         isComplete = true
         stopTimer()
         HapticsPlayer.shared.playLevelComplete()
         TriviaActivityManager.shared.end(finalScore: score)
+        // A failed round isn't a completion: no coins, and the next level stays locked.
+        guard passed else { return }
         let stars = computeStars()
         ProgressStore.shared.recordCompletion(
             level: level,
@@ -179,11 +185,15 @@ final class TriviaViewModel: ObservableObject {
         }
     }
 
+    /// Correct answers needed to pass: 60%, rounded up (3 of 5, 5 of 8).
+    var requiredCorrect: Int { (totalQuestions * 6 + 9) / 10 }
+    var passed: Bool { totalQuestions > 0 && correctCount >= requiredCorrect }
+
     func computeStars() -> Int {
-        let ratio = totalQuestions == 0 ? 0 : Double(correctCount) / Double(totalQuestions)
+        guard passed else { return 0 }
+        let ratio = Double(correctCount) / Double(totalQuestions)
         if ratio >= 0.9 { return 3 }
-        if ratio >= 0.6 { return 2 }
-        if ratio > 0 { return 1 }
-        return 0
+        if ratio >= 0.8 { return 2 }
+        return 1
     }
 }

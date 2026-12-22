@@ -70,14 +70,19 @@ final class MultiplayerViewModel: ObservableObject {
         #endif
     }
 
-    func updatePlayerName(_ name: String) {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        playerName = trimmed.isEmpty ? "Player" : trimmed
-        UserDefaults.standard.set(playerName, forKey: "wq.player.name")
+    /// What other players see. The text field keeps exactly what was typed
+    /// (`playerName`), so spaces and an empty field work while editing.
+    private var publicName: String {
+        let trimmed = playerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "Player" : trimmed
+    }
+
+    func savePlayerName() {
+        UserDefaults.standard.set(publicName, forKey: "wq.player.name")
     }
 
     private func setupService() {
-        let s = MultiplayerService(displayName: "\(playerName)#\(myID.prefix(4))")
+        let s = MultiplayerService(displayName: "\(publicName)#\(myID.prefix(4))")
         s.onPeerConnected = { [weak self] peer in self?.handlePeerConnected(peer) }
         s.onPeerDisconnected = { [weak self] peer in self?.handlePeerDisconnected(peer) }
         s.onReceive = { [weak self] message, peer in self?.handleMessage(message, from: peer) }
@@ -97,8 +102,8 @@ final class MultiplayerViewModel: ObservableObject {
         role = .host
         setupService()
         service?.startHosting()
-        players = [PlayerInfo(id: myID, name: playerName)]
-        partyHost = PartyHost(hostId: myID, hostName: playerName) { [weak self] msg in
+        players = [PlayerInfo(id: myID, name: publicName)]
+        partyHost = PartyHost(hostId: myID, hostName: publicName) { [weak self] msg in
             guard let self else { return }
             self.service?.send(.party(msg))
             self.applyParty(msg)
@@ -122,6 +127,7 @@ final class MultiplayerViewModel: ObservableObject {
         themeForGame = theme
         questions = qs.map { NetworkQuestion(text: $0.text, options: $0.options) }
         timePerQuestion = 15
+        scores = [] // a rematch starts from zero, not from last game's scoreboard
         cumulativeScores = Dictionary(uniqueKeysWithValues: players.map { ($0.id, PlayerScore(id: $0.id, name: $0.name, score: 0, correctCount: 0)) })
 
         service.send(.gameStart(questions: questions, timePerQuestion: timePerQuestion, theme: theme))
@@ -209,9 +215,14 @@ final class MultiplayerViewModel: ObservableObject {
         let elapsed = Date().timeIntervalSince(questionStartedAt ?? Date())
         let elapsedMs = min(max(Int(elapsed * 1000), 0), timePerQuestion * 1000)
         answersThisQuestion[playerID] = (answerIndex, elapsedMs)
-        if answersThisQuestion.count >= players.count {
-            finishQuestion()
-        }
+        finishIfEveryoneAnswered()
+    }
+
+    /// Checks the players still here, not the number of answers: someone who
+    /// answered and then left must not count for a player who is still thinking.
+    private func finishIfEveryoneAnswered() {
+        guard players.allSatisfy({ answersThisQuestion[$0.id] != nil }) else { return }
+        finishQuestion()
     }
 
     // MARK: - Client
@@ -252,7 +263,7 @@ final class MultiplayerViewModel: ObservableObject {
     }
 
     private func handlePeerConnected(_ peer: MultiplayerService.Peer) {
-        service?.send(.hello(PlayerInfo(id: myID, name: playerName), version: MultiplayerMessage.partyVersion), to: [peer])
+        service?.send(.hello(PlayerInfo(id: myID, name: publicName), version: MultiplayerMessage.partyVersion), to: [peer])
         // Not mid-game: a lobbyState would pull a late joiner into the room
         // before their hello is turned away.
         if role == .host, phase != .playing {
@@ -281,6 +292,8 @@ final class MultiplayerViewModel: ObservableObject {
         if role == .host {
             partyHost?.remove(id)
             broadcastLobby()
+            // If they were the only one left to answer, don't wait out the clock.
+            if mode == .classic, phase == .playing { finishIfEveryoneAnswered() }
         }
     }
 
@@ -326,6 +339,7 @@ final class MultiplayerViewModel: ObservableObject {
             questions = qs
             timePerQuestion = time
             themeForGame = theme
+            scores = []
             phase = .playing
         case .questionStart(let index):
             currentIndex = index

@@ -39,6 +39,7 @@ struct TriviaView: View {
                     theme: theme,
                     level: level,
                     mode: .trivia,
+                    failHint: "You got \(vm.correctCount) right. Get \(vm.requiredCorrect) of \(vm.totalQuestions) to pass.",
                     // Every 10th solo game shows an interstitial before the tapped navigation.
                     onReplay: { AdsManager.shared.afterSoloGame(.trivia) { router.replaceTop(with: .triviaGame(theme, level)) } },
                     onNext: { AdsManager.shared.afterSoloGame(.trivia) { router.replaceTop(with: .triviaGame(theme, level + 1)) } },

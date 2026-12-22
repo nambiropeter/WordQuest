@@ -3,7 +3,21 @@ import Foundation
 enum WordSearchGenerator {
     /// Places `words` into a `gridSize` x `gridSize` grid using deterministic RNG,
     /// trying all 8 directions with overlap support, then fills remaining cells.
+    /// If the grid fills up before every word fits, it starts over with a new
+    /// seed; the first attempt is unchanged, so levels that worked stay the same.
     static func generate(words: [String], gridSize: Int, seed: Int) -> ([[Character]], [PlacedWord]) {
+        let wanted = words.filter { $0.count <= gridSize }.count
+        var best = attempt(words: words, gridSize: gridSize, seed: seed)
+        var retry = 1
+        while best.1.count < wanted, retry <= 20 {
+            let next = attempt(words: words, gridSize: gridSize, seed: seed &+ retry &* 1_000_003)
+            if next.1.count > best.1.count { best = next }
+            retry += 1
+        }
+        return best
+    }
+
+    private static func attempt(words: [String], gridSize: Int, seed: Int) -> ([[Character]], [PlacedWord]) {
         var rng = SeededGenerator(seed: seed)
         var grid: [[Character?]] = Array(repeating: Array(repeating: nil, count: gridSize), count: gridSize)
         var placed: [PlacedWord] = []

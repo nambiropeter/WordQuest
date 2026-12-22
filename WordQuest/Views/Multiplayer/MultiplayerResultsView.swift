@@ -86,6 +86,12 @@ struct MultiplayerResultsView: View {
 
                 VStack(spacing: 12) {
                     if vm.isHost {
+                        if let problem = vm.startProblem {
+                            Text(problem)
+                                .font(.footnote)
+                                .foregroundStyle(.orange)
+                                .multilineTextAlignment(.center)
+                        }
                         Button {
                             vm.startGame()
                         } label: {
@@ -96,7 +102,9 @@ struct MultiplayerResultsView: View {
                                 .background(LinearGradient(colors: [Color(hex: "#118AB2"), Color(hex: "#073B4C")], startPoint: .leading, endPoint: .trailing))
                                 .foregroundStyle(.white)
                                 .clipShape(RoundedRectangle(cornerRadius: 16))
+                                .opacity(vm.startProblem == nil ? 1 : 0.45)
                         }
+                        .disabled(vm.startProblem != nil)
                         Button {
                             vm.backToRoom()
                         } label: {

@@ -6,20 +6,25 @@ struct ResultOverlay: View {
     let theme: GameTheme
     let level: Int
     let mode: GameMode
+    /// Shown instead of the stars line when the round wasn't passed.
+    var failHint: String? = nil
     let onReplay: () -> Void
     let onNext: () -> Void
     let onHome: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var hasNextLevel: Bool { level < GameMode.levelCount }
+    private var hasNextLevel: Bool {
+        guard level < GameMode.levelCount else { return false }
+        return stars > 0 || ProgressStore.shared.isUnlocked(level + 1, mode: mode, theme: theme)
+    }
 
     var body: some View {
         ZStack {
             Color.black.opacity(0.55).ignoresSafeArea()
 
             VStack(spacing: 20) {
-                Text(stars > 0 ? "Level Complete!" : "Time's Up")
+                Text(stars > 0 ? "Level Complete!" : "Not Quite")
                     .font(.system(.title, design: .rounded, weight: .bold))
                     .foregroundStyle(.white)
 
@@ -38,6 +43,13 @@ struct ResultOverlay: View {
                 Text("Level \(level) · \(theme.name)")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.7))
+
+                if stars == 0, let failHint {
+                    Text(failHint)
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .multilineTextAlignment(.center)
+                }
 
                 if stars > 0 {
                     ShareCardButton(card: .level(score: score, stars: stars, level: level, theme: theme, mode: mode)) {
